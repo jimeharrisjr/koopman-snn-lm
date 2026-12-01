@@ -691,3 +691,41 @@ mod tests {
         }
     }
 }
+
+// ---------------------------------------------------------------- weights I/O
+
+fn put(out: &mut Vec<u8>, xs: &[f64]) {
+    for x in xs {
+        out.extend_from_slice(&x.to_le_bytes());
+    }
+}
+
+impl Model {
+    /// Save the trained arrays (little-endian f64: win, wrec, r, b, ww). The
+    /// configuration is not stored; `load` needs the same `ModelCfg`.
+    pub fn save(&self, path: &str) -> std::io::Result<()> {
+        let mut out = Vec::new();
+        for a in [&self.win, &self.wrec, &self.r, &self.b, &self.ww] {
+            put(&mut out, a);
+        }
+        std::fs::write(path, out)
+    }
+
+    pub fn load(cfg: ModelCfg, path: &str) -> std::io::Result<Model> {
+        let mut m = Model::new(cfg).map_err(|e| std::io::Error::other(format!("{e:?}")))?;
+        let bytes = std::fs::read(path)?;
+        let total: usize = m.n_params();
+        if bytes.len() != total * 8 {
+            return Err(std::io::Error::other(format!(
+                "{path}: {} bytes, expected {}", bytes.len(), total * 8
+            )));
+        }
+        let mut it = bytes.chunks_exact(8).map(|c| f64::from_le_bytes(c.try_into().unwrap()));
+        for a in [&mut m.win, &mut m.wrec, &mut m.r, &mut m.b, &mut m.ww] {
+            for x in a.iter_mut() {
+                *x = it.next().unwrap();
+            }
+        }
+        Ok(m)
+    }
+}

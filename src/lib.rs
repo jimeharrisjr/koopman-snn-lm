@@ -14,3 +14,4 @@ pub mod reservoir;
 pub mod common;
 pub mod encoding;
 pub mod snn;
+pub mod gru;
