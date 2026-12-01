@@ -1,0 +1,2 @@
+g_in 4.181190473962724 valid 2.38270919452048 test 2.3396050583815957
+recorded in results/rung3-arms.tsv: g_in 4.181167... valid 2.3827 test 2.3396 => REPRODUCED

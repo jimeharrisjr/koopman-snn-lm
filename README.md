@@ -14,9 +14,8 @@ neuron dynamics, identification and training.
 | 1 — linear ceiling | Done 2026-11-24 ([protocol](docs/01-rung1-preregistration.md), [results](docs/02-rung1-results.md)) | 3.077 test BPC on the frozen text8 subset |
 | 2 — reservoir | Done 2026-11-24 ([protocol](docs/03-rung2-preregistration.md), [results](docs/04-rung2-results.md)) | Untrained spikes lift above the ceiling: 3.019 test BPC from spikes alone, 2.743 with an 8-character window (3-seed means, N=1024) |
 | 3 — registered character probe | Done 2026-11-25 ([protocol](docs/05-rung3-preregistration.md), [results](docs/06-rung3-results.md)) | Kill criterion passed: trained SNN 2.342 test BPC against the 3.077 ceiling. No quality-per-operation advantage yet: a 64-unit GRU reaches 2.236 at lower registered cost |
+| 3 — measured energy | Done 2026-12-01 ([protocol](docs/07-rung3-energy-preregistration.md), [results](docs/08-rung3-energy-results.md)) | On a Raspberry Pi 5 the SNN costs 78.7 µJ per character net against 30.5 for the 64-unit GRU: 2.6 times, agreeing with the ledger's direction |
 | 4 onward | Not authorized | |
-
-No spiking network has been trained yet.
 
 ## Goal
 

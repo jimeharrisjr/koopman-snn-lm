@@ -72,5 +72,8 @@ Fixed since the freeze:
   `docs/05-rung3-preregistration.md`. Arm-level resume stands in for
   checkpointing at rung 3.
 
-Still open: the board-power instrument and the Raspberry Pi measurement,
-which rung 3's registration records as outstanding.
+- 2026-12-01: the board-power instrument — an FNIRSI FNB58 inline USB meter
+  on a Raspberry Pi 5 — in `docs/07-rung3-energy-preregistration.md`. The
+  rung 3 measurement is done (`docs/08-rung3-energy-results.md`).
+
+Still open: checkpoint and resume in the crate.

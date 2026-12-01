@@ -1,0 +1,2 @@
+BENCH kind=gru32 chars=5399991 seconds=66.3724 chars_per_s=81359 test_bpc=2.2386 mean_spikes=0.00
+throttled=0x0
