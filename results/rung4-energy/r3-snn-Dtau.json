@@ -1,0 +1,47 @@
+{
+  "label": "r3-snn-Dtau",
+  "host": "rpi5-red",
+  "command": "cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-shared-tau models/rung4/Dtau-s0.bin 6.604203299797946 data/text8-10M 3; vcgencmd get_throttled",
+  "exit_code": 0,
+  "meter": "DB89DF9D-E529-1721-960D-650663AEF559",
+  "started_unix": 1796337418.878929,
+  "duration_s": 59.90817403793335,
+  "idle_before": {
+    "n": 120,
+    "mean_w": 3.352323333333333,
+    "sd_w": 0.13480127826627694,
+    "min_w": 3.2028,
+    "max_w": 3.8479,
+    "mean_v": 5.128570833333333,
+    "energy_j": 99.8692043845296,
+    "span_s": 29.790061950683594,
+    "max_gap_s": 0.3301060199737549
+  },
+  "load": {
+    "n": 239,
+    "mean_w": 5.96804309623431,
+    "sd_w": 0.24722611646333614,
+    "min_w": 3.3462,
+    "max_w": 6.9972,
+    "mean_v": 5.132916317991632,
+    "energy_j": 355.2583816754937,
+    "span_s": 59.48984384536743,
+    "max_gap_s": 0.3300971984863281
+  },
+  "idle_after": {
+    "n": 99,
+    "mean_w": 3.4900464646464644,
+    "sd_w": 0.20589649126141973,
+    "min_w": 3.2672,
+    "max_w": 4.5942,
+    "mean_v": 5.128841414141414,
+    "energy_j": 85.40715747783184,
+    "span_s": 24.510380029678345,
+    "max_gap_s": 0.3300209045410156
+  },
+  "gross_energy_j": 357.53456447509166,
+  "net_energy_j": 156.7029947903335,
+  "net_power_w": 2.615719762900977,
+  "problems": [],
+  "valid": true
+}

@@ -1,3 +1,149 @@
 calibration snn-R: one pass 25.3227 s, test BPC 2.2054 -> 3 passes
 calibration snn-L: one pass 18.7192 s, test BPC 2.3401 -> 4 passes
 calibration gru64: one pass 8.9908 s, test BPC 2.2386 -> 7 passes
+calibration gru128: one pass 30.3860 s, test BPC 2.0215 -> 2 passes
+calibration snn-Dtau: one pass 20.0161 s, test BPC 2.0517 -> 3 passes
+BENCH kind=snn-res chars=1799997 seconds=76.9763 chars_per_s=23384 test_bpc=2.2054 mean_spikes=66.82
+throttled=0x0
+
+[fnb58] r1-snn-R  (VALID)
+  idle before : 3.464 W (sd 0.162, n=120)
+  under load  : 6.203 W (sd 0.281, n=309, peak 7.31) for 77.26 s
+  idle after  : 3.474 W
+  gross energy: 479.29 J   net of idle: 211.61 J (2.739 W x 77.26 s)
+  files: results/rung4-energy/r1-snn-R.json  results/rung4-energy/r1-snn-R.csv  results/rung4-energy/r1-snn-R.log
+BENCH kind=snn chars=2399996 seconds=75.2343 chars_per_s=31900 test_bpc=2.3401 mean_spikes=45.03
+throttled=0x0
+
+[fnb58] r1-snn-L  (VALID)
+  idle before : 3.389 W (sd 0.166, n=120)
+  under load  : 5.951 W (sd 0.188, n=301, peak 7.05) for 75.42 s
+  idle after  : 3.501 W
+  gross energy: 448.81 J   net of idle: 193.23 J (2.562 W x 75.42 s)
+  files: results/rung4-energy/r1-snn-L.json  results/rung4-energy/r1-snn-L.csv  results/rung4-energy/r1-snn-L.log
+BENCH kind=gru64 chars=4199993 seconds=62.8474 chars_per_s=66828 test_bpc=2.2386 mean_spikes=0.00
+throttled=0x0
+
+[fnb58] r1-gru64  (VALID)
+  idle before : 3.491 W (sd 0.237, n=120)
+  under load  : 5.429 W (sd 0.213, n=252, peak 6.80) for 62.95 s
+  idle after  : 3.698 W
+  gross energy: 341.79 J   net of idle: 122.05 J (1.939 W x 62.95 s)
+  files: results/rung4-energy/r1-gru64.json  results/rung4-energy/r1-gru64.csv  results/rung4-energy/r1-gru64.log
+BENCH kind=gru64 chars=1199998 seconds=60.8403 chars_per_s=19724 test_bpc=2.0215 mean_spikes=0.00
+throttled=0x0
+
+[fnb58] r1-gru128  (VALID)
+  idle before : 3.465 W (sd 0.234, n=120)
+  under load  : 5.417 W (sd 0.209, n=244, peak 6.72) for 61.13 s
+  idle after  : 3.549 W
+  gross energy: 331.13 J   net of idle: 119.29 J (1.951 W x 61.13 s)
+  files: results/rung4-energy/r1-gru128.json  results/rung4-energy/r1-gru128.csv  results/rung4-energy/r1-gru128.log
+BENCH kind=snn-shared-tau chars=1799997 seconds=59.7676 chars_per_s=30117 test_bpc=2.0517 mean_spikes=45.67
+throttled=0x0
+
+[fnb58] r1-snn-Dtau  (VALID)
+  idle before : 3.351 W (sd 0.141, n=120)
+  under load  : 5.946 W (sd 0.250, n=240, peak 6.87) for 60.01 s
+  idle after  : 3.517 W
+  gross energy: 356.81 J   net of idle: 155.74 J (2.595 W x 60.01 s)
+  files: results/rung4-energy/r1-snn-Dtau.json  results/rung4-energy/r1-snn-Dtau.csv  results/rung4-energy/r1-snn-Dtau.log
+BENCH kind=snn-shared-tau chars=1799997 seconds=59.0013 chars_per_s=30508 test_bpc=2.0517 mean_spikes=45.67
+throttled=0x0
+
+[fnb58] r2-snn-Dtau  (VALID)
+  idle before : 3.434 W (sd 0.201, n=120)
+  under load  : 5.957 W (sd 0.224, n=237, peak 6.98) for 59.15 s
+  idle after  : 3.578 W
+  gross energy: 352.38 J   net of idle: 149.25 J (2.523 W x 59.15 s)
+  files: results/rung4-energy/r2-snn-Dtau.json  results/rung4-energy/r2-snn-Dtau.csv  results/rung4-energy/r2-snn-Dtau.log
+BENCH kind=gru64 chars=1199998 seconds=60.8473 chars_per_s=19721 test_bpc=2.0215 mean_spikes=0.00
+throttled=0x0
+
+[fnb58] r2-gru128  (VALID)
+  idle before : 3.428 W (sd 0.184, n=120)
+  under load  : 5.459 W (sd 0.265, n=245, peak 7.02) for 61.22 s
+  idle after  : 3.473 W
+  gross energy: 334.18 J   net of idle: 124.34 J (2.031 W x 61.22 s)
+  files: results/rung4-energy/r2-gru128.json  results/rung4-energy/r2-gru128.csv  results/rung4-energy/r2-gru128.log
+BENCH kind=gru64 chars=4199993 seconds=62.8764 chars_per_s=66798 test_bpc=2.2386 mean_spikes=0.00
+throttled=0x0
+
+[fnb58] r2-gru64  (VALID)
+  idle before : 3.482 W (sd 0.252, n=120)
+  under load  : 5.477 W (sd 0.226, n=252, peak 6.70) for 63.03 s
+  idle after  : 3.626 W
+  gross energy: 345.22 J   net of idle: 125.71 J (1.994 W x 63.03 s)
+  files: results/rung4-energy/r2-gru64.json  results/rung4-energy/r2-gru64.csv  results/rung4-energy/r2-gru64.log
+BENCH kind=snn chars=2399996 seconds=75.5852 chars_per_s=31752 test_bpc=2.3401 mean_spikes=45.03
+throttled=0x0
+
+[fnb58] r2-snn-L  (VALID)
+  idle before : 3.490 W (sd 0.251, n=120)
+  under load  : 6.120 W (sd 0.409, n=303, peak 8.19) for 75.79 s
+  idle after  : 3.565 W
+  gross energy: 463.80 J   net of idle: 199.33 J (2.630 W x 75.79 s)
+  files: results/rung4-energy/r2-snn-L.json  results/rung4-energy/r2-snn-L.csv  results/rung4-energy/r2-snn-L.log
+BENCH kind=snn-res chars=1799997 seconds=76.6276 chars_per_s=23490 test_bpc=2.2054 mean_spikes=66.82
+throttled=0x0
+
+[fnb58] r2-snn-R  (VALID)
+  idle before : 3.379 W (sd 0.166, n=120)
+  under load  : 6.204 W (sd 0.265, n=307, peak 7.42) for 76.92 s
+  idle after  : 3.457 W
+  gross energy: 477.21 J   net of idle: 217.32 J (2.825 W x 76.92 s)
+  files: results/rung4-energy/r2-snn-R.json  results/rung4-energy/r2-snn-R.csv  results/rung4-energy/r2-snn-R.log
+BENCH kind=snn-res chars=1799997 seconds=76.5538 chars_per_s=23513 test_bpc=2.2054 mean_spikes=66.82
+throttled=0x0
+
+[fnb58] r3-snn-R  (VALID)
+  idle before : 3.478 W (sd 0.238, n=120)
+  under load  : 6.181 W (sd 0.271, n=307, peak 7.45) for 76.84 s
+  idle after  : 3.576 W
+  gross energy: 474.95 J   net of idle: 207.70 J (2.703 W x 76.84 s)
+  files: results/rung4-energy/r3-snn-R.json  results/rung4-energy/r3-snn-R.csv  results/rung4-energy/r3-snn-R.log
+BENCH kind=snn chars=2399996 seconds=75.1452 chars_per_s=31938 test_bpc=2.3401 mean_spikes=45.03
+throttled=0x0
+
+[fnb58] r3-snn-L  (VALID)
+  idle before : 3.487 W (sd 0.252, n=120)
+  under load  : 5.998 W (sd 0.263, n=301, peak 7.34) for 75.39 s
+  idle after  : 3.565 W
+  gross energy: 452.15 J   net of idle: 189.28 J (2.511 W x 75.39 s)
+  files: results/rung4-energy/r3-snn-L.json  results/rung4-energy/r3-snn-L.csv  results/rung4-energy/r3-snn-L.log
+BENCH kind=gru64 chars=4199993 seconds=62.8666 chars_per_s=66808 test_bpc=2.2386 mean_spikes=0.00
+throttled=0x0
+
+[fnb58] r3-gru64  (VALID)
+  idle before : 3.456 W (sd 0.250, n=120)
+  under load  : 5.437 W (sd 0.243, n=253, peak 7.37) for 63.23 s
+  idle after  : 3.625 W
+  gross energy: 343.77 J   net of idle: 125.24 J (1.981 W x 63.23 s)
+  files: results/rung4-energy/r3-gru64.json  results/rung4-energy/r3-gru64.csv  results/rung4-energy/r3-gru64.log
+BENCH kind=gru64 chars=1199998 seconds=60.8493 chars_per_s=19721 test_bpc=2.0215 mean_spikes=0.00
+throttled=0x0
+
+[fnb58] r3-gru128  (VALID)
+  idle before : 3.352 W (sd 0.131, n=120)
+  under load  : 5.383 W (sd 0.234, n=245, peak 6.66) for 61.11 s
+  idle after  : 3.507 W
+  gross energy: 328.97 J   net of idle: 124.14 J (2.031 W x 61.11 s)
+  files: results/rung4-energy/r3-gru128.json  results/rung4-energy/r3-gru128.csv  results/rung4-energy/r3-gru128.log
+BENCH kind=snn-shared-tau chars=1799997 seconds=59.6737 chars_per_s=30164 test_bpc=2.0517 mean_spikes=45.67
+throttled=0x0
+
+[fnb58] r3-snn-Dtau  (VALID)
+  idle before : 3.352 W (sd 0.135, n=120)
+  under load  : 5.968 W (sd 0.247, n=239, peak 7.00) for 59.91 s
+  idle after  : 3.490 W
+  gross energy: 357.53 J   net of idle: 156.70 J (2.616 W x 59.91 s)
+  files: results/rung4-energy/r3-snn-Dtau.json  results/rung4-energy/r3-snn-Dtau.csv  results/rung4-energy/r3-snn-Dtau.log
+
+| config | valid runs | chars/s | net W | net µJ/char (mean) | range | gross µJ/char | test BPC |
+|---|---|---|---|---|---|---|---|
+| snn-R | 3 | 23462 | 2.756 | 117.450 | 114.958–120.269 | 264.083 | 2.2054 |
+| snn-L | 3 | 31864 | 2.568 | 80.588 | 78.616–82.834 | 189.025 | 2.3401 |
+| gru64 | 3 | 66811 | 1.971 | 29.505 | 29.013–29.856 | 81.537 | 2.2386 |
+| gru128 | 3 | 19722 | 2.005 | 101.643 | 98.933–103.013 | 274.798 | 2.0215 |
+| snn-Dtau | 3 | 30263 | 2.578 | 85.200 | 82.711–86.717 | 196.853 | 2.0517 |
+exit=0

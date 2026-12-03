@@ -1,0 +1,2 @@
+BENCH kind=snn-res chars=1799997 seconds=76.6276 chars_per_s=23490 test_bpc=2.2054 mean_spikes=66.82
+throttled=0x0

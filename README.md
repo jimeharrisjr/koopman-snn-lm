@@ -16,6 +16,7 @@ neuron dynamics, identification and training.
 | 3 — registered character probe | Done 2026-11-25 ([protocol](docs/05-rung3-preregistration.md), [results](docs/06-rung3-results.md)) | Kill criterion passed: trained SNN 2.342 test BPC against the 3.077 ceiling. No quality-per-operation advantage yet: a 64-unit GRU reaches 2.236 at lower registered cost |
 | 3 — measured energy | Done 2026-12-01 ([protocol](docs/07-rung3-energy-preregistration.md), [results](docs/08-rung3-energy-results.md)) | On a Raspberry Pi 5 the SNN costs 78.7 µJ per character net against 30.5 for the 64-unit GRU: 2.6 times, agreeing with the ledger's direction |
 | 4 — spectrum arms | Done 2026-12-03 ([protocol](docs/09-rung4-preregistration.md), [results](docs/10-rung4-results.md)) | The operator changes quality. Resonator blocks reach 2.207 test BPC (log-spaced 2.342, shared time constant 2.416, Legendre 2.600) and are selected for rungs 5–6. Better than the 64-unit GRU's 2.236 but at 1.6 times its registered cost, so still about 0.05 BPC behind the GRU frontier. Descriptive: training the time constants reaches 2.052 on one seed |
+| 4 — measured energy | Done 2026-12-03 ([protocol](docs/11-rung4-energy-preregistration.md), [results](docs/13-rung4-energy-results.md)) | On the Pi the resonator costs 117.5 µJ per character: 4.0 times the 64-unit GRU and more than the 128-unit GRU, which is 0.18 BPC better. Behind the measured frontier. Descriptive: the one-seed trained-time-constant model costs 85.2 µJ and sits on the frontier |
 | 5 onward | Not authorized | |
 
 ## Goal
