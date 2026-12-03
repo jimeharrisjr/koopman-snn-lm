@@ -970,9 +970,16 @@ impl Model {
     }
 
     pub fn load(cfg: ModelCfg, path: &str) -> std::io::Result<Model> {
-        let mut m = Model::new(cfg).map_err(|e| std::io::Error::other(format!("{e:?}")))?;
+        Self::load_spec(cfg, Spectrum::LogSpaced, false, path)
+    }
+
+    /// As [`Model::load`], for any spectrum; with `train_tau` the file also
+    /// carries the trained membrane time constants.
+    pub fn load_spec(cfg: ModelCfg, spec: Spectrum, train_tau: bool, path: &str) -> std::io::Result<Model> {
+        let mut m = Model::with_spectrum(cfg, spec, train_tau)
+            .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
         let bytes = std::fs::read(path)?;
-        let total: usize = m.n_params();
+        let total: usize = m.n_params() + if train_tau { m.cfg.n } else { 0 };
         if bytes.len() != total * 8 {
             return Err(std::io::Error::other(format!(
                 "{path}: {} bytes, expected {}", bytes.len(), total * 8
@@ -983,6 +990,13 @@ impl Model {
             for x in a.iter_mut() {
                 *x = it.next().unwrap();
             }
+        }
+        if train_tau {
+            for x in m.taus_m.iter_mut() {
+                *x = it.next().unwrap();
+            }
+            m.ltau = m.taus_m.iter().map(|t| t.ln()).collect();
+            m.refresh_lif().map_err(|e| std::io::Error::other(format!("{e:?}")))?;
         }
         Ok(m)
     }

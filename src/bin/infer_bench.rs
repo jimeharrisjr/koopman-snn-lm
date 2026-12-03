@@ -1,7 +1,7 @@
 //! Single-threaded inference benchmark for the measured-energy run.
 //! Protocol: docs/07-rung3-energy-preregistration.md.
 //!
-//! usage: infer_bench <snn|gru64|gru32> <weights> <hidden or g_in> <text8 path> <passes>
+//! usage: infer_bench <snn|snn-res|snn-shared-tau|gru64|gru32> <weights> <hidden or g_in> <text8 path> <passes>
 //!
 //! Each pass steps the model from a zero state through characters
 //! [9,400,000, 10,000,000) and scores the test split [9,500,000, 10,000,000).
@@ -11,7 +11,7 @@ use koopman_snn_lm::corpus::{load_subset, SUBSET, VALID_END, V};
 use koopman_snn_lm::encoding::Encoding;
 use koopman_snn_lm::gru::{Gru32, Gru64};
 use koopman_snn_lm::kdmd_snn::SpikeVec;
-use koopman_snn_lm::snn::{softmax_bits64, Model, ModelCfg};
+use koopman_snn_lm::snn::{softmax_bits64, Model, ModelCfg, Spectrum};
 use std::time::Instant;
 
 const START: usize = 9_400_000;
@@ -25,11 +25,16 @@ fn main() {
     let mut l = [0.0f64; V];
     let t0;
     match kind {
-        "snn" => {
+        "snn" | "snn-res" | "snn-shared-tau" => {
             let cfg = ModelCfg {
                 n: 512, enc: Encoding::OneHot, rho0: 0.5, g_in: a[3].parse().unwrap(), k: 0, seed: 0,
             };
-            let m = Model::load(cfg, wpath).expect("weights");
+            let (spec, tau) = match kind {
+                "snn" => (Spectrum::LogSpaced, false),
+                "snn-res" => (Spectrum::Resonator, false),
+                _ => (Spectrum::Shared8, true),
+            };
+            let m = Model::load_spec(cfg, spec, tau, wpath).expect("weights");
             let mut input = SpikeVec::new(m.d_in);
             t0 = Instant::now();
             for _ in 0..passes {
