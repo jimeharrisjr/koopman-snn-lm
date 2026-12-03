@@ -1,0 +1,36 @@
+[G-s0] Legendre train_tau=false params 289819 g_in 0.5652 initial rate 0.0999; G1 4.7549 PASS
+[G-s0] epoch  1 lr 0.01000 train 3.0922 rate 0.3919 | monitor valid 2.9552 | 403 s
+[G-s0] epoch  2 lr 0.01000 train 2.8550 rate 0.3505 | monitor valid 2.8711 | 779 s
+[G-s0] epoch  3 lr 0.01000 train 2.7901 rate 0.3531 | monitor valid 2.8227 | 1156 s
+[G-s0] epoch  4 lr 0.01000 train 2.7564 rate 0.3500 | monitor valid 2.8066 | 1526 s
+[G-s0] epoch  5 lr 0.01000 train 2.7314 rate 0.3352 | monitor valid 2.7872 | 1868 s
+[G-s0] epoch  6 lr 0.00250 train 2.6425 rate 0.3348 | monitor valid 2.6822 | 2242 s
+[G-s0] epoch  7 lr 0.00250 train 2.6283 rate 0.3350 | monitor valid 2.6681 | 2614 s
+[G-s0] epoch  8 lr 0.00062 train 2.5975 rate 0.3353 | monitor valid 2.6423 | 2989 s
+[G-s0] epoch  9 lr 0.00062 train 2.5919 rate 0.3355 | monitor valid 2.6386 | 3343 s
+[G-s0] epoch 10 lr 0.00062 train 2.5873 rate 0.3355 | monitor valid 2.6320 | 3711 s
+[G-s0] FINAL valid 2.63201 test 2.58245 (SE 0.0030) rate 0.3356 | G2 PASS | 7097 s
+[G-s1] Legendre train_tau=false params 289819 g_in 0.5626 initial rate 0.1000; G1 4.7549 PASS
+[G-s1] epoch  1 lr 0.01000 train 3.1246 rate 0.3958 | monitor valid 3.0096 | 403 s
+[G-s1] epoch  2 lr 0.01000 train 2.8867 rate 0.3743 | monitor valid 2.8924 | 782 s
+[G-s1] epoch  3 lr 0.01000 train 2.8369 rate 0.3742 | monitor valid 2.8682 | 1126 s
+[G-s1] epoch  4 lr 0.01000 train 2.8157 rate 0.3870 | monitor valid 2.8653 | 1508 s
+[G-s1] epoch  5 lr 0.01000 train 2.7874 rate 0.3758 | monitor valid 2.8248 | 1888 s
+[G-s1] epoch  6 lr 0.00250 train 2.6966 rate 0.3707 | monitor valid 2.7430 | 2266 s
+[G-s1] epoch  7 lr 0.00250 train 2.6833 rate 0.3680 | monitor valid 2.7290 | 2683 s
+[G-s1] epoch  8 lr 0.00062 train 2.6555 rate 0.3669 | monitor valid 2.7022 | 3140 s
+[G-s1] epoch  9 lr 0.00062 train 2.6514 rate 0.3669 | monitor valid 2.6995 | 3749 s
+[G-s1] epoch 10 lr 0.00062 train 2.6486 rate 0.3670 | monitor valid 2.6952 | 4350 s
+[G-s1] FINAL valid 2.69522 test 2.64340 (SE 0.0029) rate 0.3671 | G2 PASS | 8863 s
+[G-s2] Legendre train_tau=false params 289819 g_in 0.5268 initial rate 0.1000; G1 4.7549 PASS
+[G-s2] epoch  1 lr 0.01000 train 3.0846 rate 0.3604 | monitor valid 2.9415 | 393 s
+[G-s2] epoch  2 lr 0.01000 train 2.8670 rate 0.3710 | monitor valid 2.8705 | 768 s
+[G-s2] epoch  3 lr 0.01000 train 2.7950 rate 0.3629 | monitor valid 2.8012 | 1141 s
+[G-s2] epoch  4 lr 0.01000 train 2.7478 rate 0.3516 | monitor valid 2.7788 | 1487 s
+[G-s2] epoch  5 lr 0.01000 train 2.7259 rate 0.3388 | monitor valid 2.7602 | 1802 s
+[G-s2] epoch  6 lr 0.00250 train 2.6343 rate 0.3358 | monitor valid 2.6794 | 2117 s
+[G-s2] epoch  7 lr 0.00250 train 2.6209 rate 0.3351 | monitor valid 2.6768 | 2441 s
+[G-s2] epoch  8 lr 0.00062 train 2.5914 rate 0.3343 | monitor valid 2.6404 | 2807 s
+[G-s2] epoch  9 lr 0.00062 train 2.5864 rate 0.3343 | monitor valid 2.6367 | 3170 s
+[G-s2] epoch 10 lr 0.00062 train 2.5826 rate 0.3345 | monitor valid 2.6314 | 3485 s
+[G-s2] FINAL valid 2.63138 test 2.57460 (SE 0.0030) rate 0.3344 | G2 PASS | 6528 s
