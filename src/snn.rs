@@ -22,6 +22,8 @@ use crate::corpus::V;
 use crate::encoding::Encoding;
 use crate::reservoir::{Rng, TAU_M_HI, TAU_M_LO, TAU_S};
 use faer::Mat;
+use crate::spectrum::{legendre_block, legendre_window, resonator_params, LEG_D};
+use kdmd_snn::neuron::lif_entry_grads;
 use kdmd_snn::{KoopmanLayer, Network, Operator, SnnError, SpikeVec};
 
 #[derive(Debug, Clone, Copy)]
@@ -38,9 +40,35 @@ pub struct ModelCfg {
     pub seed: u64,
 }
 
+/// The layer's linear operator (rung 4's arms). Rung 3 is `LogSpaced`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Spectrum {
+    /// LIF blocks, τ_m log-spaced 1–64 characters (rung 3).
+    LogSpaced,
+    /// LIF blocks, τ_m = 8 characters for every neuron.
+    Shared8,
+    /// Damped rotation per neuron.
+    Resonator,
+    /// Block-diagonal Legendre memory operator, one state per neuron.
+    Legendre,
+}
+
+impl Spectrum {
+    pub fn is_lif(&self) -> bool {
+        matches!(self, Spectrum::LogSpaced | Spectrum::Shared8)
+    }
+}
+
+/// Bounds on a trained membrane time constant (τ_s = 0.5 stays separated).
+pub const TAU_TRAIN_LO: f64 = 0.6;
+pub const TAU_TRAIN_HI: f64 = 512.0;
+
 #[derive(Clone)]
 pub struct Model {
     pub cfg: ModelCfg,
+    pub spec: Spectrum,
+    /// Train `log τ_m` per neuron (LIF spectra only).
+    pub train_tau: bool,
     pub d_in: usize,
     pub codes: Vec<Vec<u32>>,
     /// Column-major: win[j_in * n + i].
@@ -52,70 +80,134 @@ pub struct Model {
     pub b: Vec<f64>,
     /// ww[(lag * V + ch) * V + c]; empty if k == 0.
     pub ww: Vec<f64>,
-    pub alpha: Vec<f64>,
-    pub gamma: Vec<f64>,
-    pub beta: Vec<f64>,
-    pub delta: Vec<f64>,
+    /// Per-neuron 2×2 block `[a00 a01; a10 a11]` and coupling `(c0, c1)`
+    /// (every spectrum but Legendre).
+    pub a00: Vec<f64>,
+    pub a01: Vec<f64>,
+    pub a10: Vec<f64>,
+    pub a11: Vec<f64>,
+    pub c0: Vec<f64>,
     pub c1: Vec<f64>,
+    /// Membrane time constants (LIF spectra) and their logs (the trained
+    /// parameter when `train_tau`).
+    pub taus_m: Vec<f64>,
+    pub ltau: Vec<f64>,
+    /// Legendre blocks, row-major: leg[(g·D + p)·D + q].
+    pub leg: Vec<f64>,
     pub theta: f64,
 }
 
-fn taus(n: usize) -> (Vec<f64>, Vec<f64>) {
-    let tm = (0..n)
-        .map(|i| TAU_M_LO * (TAU_M_HI / TAU_M_LO).powf(i as f64 / (n - 1) as f64))
-        .collect();
-    (tm, vec![TAU_S; n])
+fn taus_for(spec: Spectrum, n: usize) -> Vec<f64> {
+    match spec {
+        Spectrum::Shared8 => vec![8.0; n],
+        _ => (0..n)
+            .map(|i| TAU_M_LO * (TAU_M_HI / TAU_M_LO).powf(i as f64 / (n - 1) as f64))
+            .collect(),
+    }
 }
 
 impl Model {
+    /// Rung 3's model: log-spaced LIF, fixed time constants.
     pub fn new(cfg: ModelCfg) -> Result<Self, SnnError> {
+        Self::with_spectrum(cfg, Spectrum::LogSpaced, false)
+    }
+
+    pub fn with_spectrum(cfg: ModelCfg, spec: Spectrum, train_tau: bool) -> Result<Self, SnnError> {
         let n = cfg.n;
+        assert!(!train_tau || spec.is_lif(), "only LIF time constants are trained");
         let codes = cfg.enc.codes();
         let d_in = cfg.enc.d_in();
         let mean_active = codes.iter().map(|c| c.len()).sum::<usize>() as f64 / V as f64;
         let mut rng = Rng::new(cfg.seed);
         let s_in = cfg.g_in / mean_active.sqrt();
-        let win: Vec<f64> = (0..n * d_in).map(|_| s_in * rng.normal()).collect();
+        let mut win: Vec<f64> = (0..n * d_in).map(|_| s_in * rng.normal()).collect();
         let wrec: Vec<f64> = if cfg.rho0 != 0.0 {
             let s = cfg.rho0 / (n as f64).sqrt();
             (0..n * n).map(|_| s * rng.normal()).collect()
         } else {
             Vec::new()
         };
-        // Propagator entries from the crate's closed-form construction.
-        let (tm, ts) = taus(n);
-        let probe = KoopmanLayer::lif_hetero(&tm, &ts, 1.0, 1.0, 1.0, Mat::zeros(n, d_in), 1)?;
-        let (mut alpha, mut gamma, mut beta) = (vec![0.0; n], vec![0.0; n], vec![0.0; n]);
-        match probe.operator() {
-            Operator::PerNeuron { blocks, .. } => {
-                for j in 0..n {
-                    alpha[j] = blocks[(0, j)];
-                    gamma[j] = blocks[(1, j)];
-                    assert_eq!(blocks[(2, j)], 0.0);
-                    beta[j] = blocks[(3, j)];
-                }
-            }
-            _ => unreachable!("lif_hetero builds a PerNeuron operator"),
-        }
-        let delta = (0..n).map(|j| probe.coupling(0, j)).collect();
-        let c1 = (0..n).map(|j| probe.coupling(1, j)).collect();
-        assert_eq!(probe.jumps(), &[-probe.theta(), 0.0]);
-        Ok(Model {
+        let mut m = Model {
             cfg,
+            spec,
+            train_tau,
             d_in,
             codes,
-            win,
+            win: Vec::new(),
             wrec,
             r: vec![0.0; n * V],
             b: vec![0.0; V],
             ww: vec![0.0; cfg.k * V * V],
-            alpha,
-            gamma,
-            beta,
-            delta,
-            c1,
-            theta: probe.theta(),
-        })
+            a00: Vec::new(),
+            a01: Vec::new(),
+            a10: Vec::new(),
+            a11: Vec::new(),
+            c0: Vec::new(),
+            c1: Vec::new(),
+            taus_m: Vec::new(),
+            ltau: Vec::new(),
+            leg: Vec::new(),
+            theta: 1.0,
+        };
+        match spec {
+            Spectrum::LogSpaced | Spectrum::Shared8 => {
+                m.taus_m = taus_for(spec, n);
+                m.ltau = m.taus_m.iter().map(|t| t.ln()).collect();
+                m.refresh_lif()?;
+            }
+            Spectrum::Resonator => {
+                let (rho, omega) = resonator_params(n);
+                m.a00 = (0..n).map(|j| rho[j] * omega[j].cos()).collect();
+                m.a01 = (0..n).map(|j| -rho[j] * omega[j].sin()).collect();
+                m.a10 = (0..n).map(|j| rho[j] * omega[j].sin()).collect();
+                m.a11 = (0..n).map(|j| rho[j] * omega[j].cos()).collect();
+                m.c0 = (0..n).map(|j| 1.0 - rho[j]).collect();
+                m.c1 = vec![0.0; n];
+            }
+            Spectrum::Legendre => {
+                let d = LEG_D;
+                assert!(n % d == 0, "Legendre needs n divisible by {d}");
+                let groups = n / d;
+                for g in 0..groups {
+                    let (abar, bbar) = legendre_block(d, legendre_window(g, groups));
+                    m.leg.extend_from_slice(&abar);
+                    // Each group starts as a true Legendre memory of one
+                    // scalar signal: column c of the group is b̂ · G[8g, c].
+                    let rms = (bbar.iter().map(|x| x * x).sum::<f64>() / d as f64).sqrt();
+                    for c in 0..d_in {
+                        let base = win[c * n + g * d];
+                        for q in 0..d {
+                            win[c * n + g * d + q] = bbar[q] / rms * base;
+                        }
+                    }
+                }
+            }
+        }
+        m.win = win;
+        Ok(m)
+    }
+
+    /// Rebuild the LIF propagator entries from `taus_m` through the crate's
+    /// closed-form construction (never recomputed here).
+    pub fn refresh_lif(&mut self) -> Result<(), SnnError> {
+        let n = self.cfg.n;
+        let probe =
+            KoopmanLayer::lif_hetero(&self.taus_m, &vec![TAU_S; n], 1.0, 1.0, 1.0, Mat::zeros(n, 1), 1)?;
+        match probe.operator() {
+            Operator::PerNeuron { blocks, .. } => {
+                self.a00 = (0..n).map(|j| blocks[(0, j)]).collect();
+                self.a01 = (0..n).map(|j| blocks[(1, j)]).collect();
+                self.a10 = (0..n).map(|j| blocks[(2, j)]).collect();
+                self.a11 = (0..n).map(|j| blocks[(3, j)]).collect();
+            }
+            _ => unreachable!("lif_hetero builds a PerNeuron operator"),
+        }
+        assert!(self.a10.iter().all(|&x| x == 0.0));
+        self.c0 = (0..n).map(|j| probe.coupling(0, j)).collect();
+        self.c1 = (0..n).map(|j| probe.coupling(1, j)).collect();
+        assert_eq!(probe.jumps(), &[-probe.theta(), 0.0]);
+        self.theta = probe.theta();
+        Ok(())
     }
 
     pub fn n_params(&self) -> usize {
@@ -125,9 +217,38 @@ impl Model {
     /// The same network as a `kdmd_snn::Network` (batch 1).
     pub fn to_network(&self) -> Result<Network, SnnError> {
         let n = self.cfg.n;
-        let (tm, ts) = taus(n);
         let w_in = Mat::from_fn(n, self.d_in, |i, j| self.win[j * n + i]);
-        let mut layer = KoopmanLayer::lif_hetero(&tm, &ts, 1.0, 1.0, 1.0, w_in, 1)?;
+        let mut layer = match self.spec {
+            Spectrum::LogSpaced | Spectrum::Shared8 => {
+                KoopmanLayer::lif_hetero(&self.taus_m, &vec![TAU_S; n], 1.0, 1.0, 1.0, w_in, 1)?
+            }
+            Spectrum::Resonator => {
+                let mut blocks = Mat::<f64>::zeros(4, n);
+                let mut coupling = Mat::<f64>::zeros(2, n);
+                for j in 0..n {
+                    blocks[(0, j)] = self.a00[j];
+                    blocks[(1, j)] = self.a01[j];
+                    blocks[(2, j)] = self.a10[j];
+                    blocks[(3, j)] = self.a11[j];
+                    coupling[(0, j)] = self.c0[j];
+                    coupling[(1, j)] = self.c1[j];
+                }
+                let op = Operator::PerNeuron { blocks, n_state_vars: 2 };
+                KoopmanLayer::new(op, w_in, vec![0.0; 2], self.theta, 1)?.with_coupling(coupling)?
+            }
+            Spectrum::Legendre => {
+                let d = LEG_D;
+                let mut a = Mat::<f64>::zeros(n, n);
+                for g in 0..n / d {
+                    for p in 0..d {
+                        for q in 0..d {
+                            a[(g * d + p, g * d + q)] = self.leg[(g * d + p) * d + q];
+                        }
+                    }
+                }
+                KoopmanLayer::new(Operator::Dense(a), w_in, vec![1.0], self.theta, 1)?
+            }
+        };
         if !self.wrec.is_empty() {
             layer = layer.with_recurrent(Mat::from_fn(n, n, |i, j| self.wrec[j * n + i]))?;
         }
@@ -207,22 +328,50 @@ pub fn mirror_step(
         }
     }
     out.clear();
-    for j in 0..n {
-        let mut y0 = 0.0;
-        y0 += m.alpha[j] * st.v[j];
-        y0 += m.gamma[j] * st.i[j];
-        y0 += m.delta[j] * drive[j];
-        let mut y1 = 0.0;
-        y1 += 0.0 * st.v[j];
-        y1 += m.beta[j] * st.i[j];
-        y1 += m.c1[j] * drive[j];
-        vpre[j] = y0;
-        if y0 >= m.theta {
-            y0 += -m.theta;
-            out.push(j as u32);
+    if m.spec == Spectrum::Legendre {
+        // One state per neuron; each block summed in ascending column order
+        // (the crate's dense product adds exact zeros around it).
+        let d = LEG_D;
+        for g in 0..n / d {
+            let a = &m.leg[g * d * d..(g + 1) * d * d];
+            let x = &st.v[g * d..(g + 1) * d];
+            for p in 0..d {
+                let mut acc = 0.0;
+                for q in 0..d {
+                    acc += a[p * d + q] * x[q];
+                }
+                let mut y = 0.0;
+                y += acc;
+                y += 1.0 * drive[g * d + p];
+                vpre[g * d + p] = y;
+            }
         }
-        st.v[j] = y0;
-        st.i[j] = y1;
+        for j in 0..n {
+            let mut y = vpre[j];
+            if y >= m.theta {
+                y += -m.theta;
+                out.push(j as u32);
+            }
+            st.v[j] = y;
+        }
+    } else {
+        for j in 0..n {
+            let mut y0 = 0.0;
+            y0 += m.a00[j] * st.v[j];
+            y0 += m.a01[j] * st.i[j];
+            y0 += m.c0[j] * drive[j];
+            let mut y1 = 0.0;
+            y1 += m.a10[j] * st.v[j];
+            y1 += m.a11[j] * st.i[j];
+            y1 += m.c1[j] * drive[j];
+            vpre[j] = y0;
+            if y0 >= m.theta {
+                y0 += -m.theta;
+                out.push(j as u32);
+            }
+            st.v[j] = y0;
+            st.i[j] = y1;
+        }
     }
     st.prev.clear();
     st.prev.extend_from_slice(out);
@@ -235,6 +384,9 @@ pub struct Grads {
     pub r: Vec<f64>,
     pub b: Vec<f64>,
     pub ww: Vec<f64>,
+    /// Propagator-entry gradients, ent[k·n + j] with k over [α, β, γ, δ, 1−β]
+    /// (the crate's `lif_entry_grads` order); empty unless τ is trained.
+    pub ent: Vec<f64>,
     pub bits: f64,
     pub spikes: u64,
 }
@@ -246,12 +398,13 @@ impl Grads {
             r: vec![0.0; m.r.len()],
             b: vec![0.0; V],
             ww: vec![0.0; m.ww.len()],
+            ent: vec![0.0; if m.train_tau { 5 * m.cfg.n } else { 0 }],
             bits: 0.0,
             spikes: 0,
         }
     }
     fn clear(&mut self) {
-        for v in [&mut self.win, &mut self.wrec, &mut self.r, &mut self.b, &mut self.ww] {
+        for v in [&mut self.win, &mut self.wrec, &mut self.r, &mut self.b, &mut self.ww, &mut self.ent] {
             v.fill(0.0);
         }
         self.bits = 0.0;
@@ -264,6 +417,7 @@ impl Grads {
             (&mut self.r, &o.r),
             (&mut self.b, &o.b),
             (&mut self.ww, &o.ww),
+            (&mut self.ent, &o.ent),
         ] {
             for (x, y) in a.iter_mut().zip(b) {
                 *x += *y;
@@ -286,6 +440,10 @@ struct Scratch {
     lam_i: Vec<f64>,
     dldd: Vec<f64>,
     gs: Vec<f64>,
+    // Stored only when τ is trained: state before each step, and the drive.
+    pv: Vec<f64>,
+    pi: Vec<f64>,
+    drv: Vec<f64>,
 }
 
 /// Forward and backward over one truncation window of one stream:
@@ -305,8 +463,15 @@ fn window_pass(
     let prev0 = st.prev.clone();
     // Forward.
     for t in 0..t_len {
+        if m.train_tau {
+            sc.pv[t * n..(t + 1) * n].copy_from_slice(&st.v);
+            sc.pi[t * n..(t + 1) * n].copy_from_slice(&st.i);
+        }
         let (vp, sp) = (&mut sc.vpre[t * n..(t + 1) * n], &mut sc.spikes[t]);
         mirror_step(m, st, chars[pos + t], &mut sc.drive, vp, sp);
+        if m.train_tau {
+            sc.drv[t * n..(t + 1) * n].copy_from_slice(&sc.drive);
+        }
         let mut l = [0.0; V];
         m.logits(sp, chars, pos + t, &mut l);
         let target = chars[pos + t + 1] as usize;
@@ -359,13 +524,39 @@ fn window_pass(
             sc.gs[j] = acc - m.theta * sc.lam_v[j];
         }
         let vp = &sc.vpre[t * n..(t + 1) * n];
-        for j in 0..n {
-            let d = 1.0 + SURROGATE_BETA * (vp[j] - m.theta).abs();
-            let dy_v = sc.lam_v[j] + sc.gs[j] / (d * d);
-            let dy_i = sc.lam_i[j];
-            sc.dldd[j] = m.delta[j] * dy_v + m.c1[j] * dy_i;
-            sc.lam_v[j] = m.alpha[j] * dy_v;
-            sc.lam_i[j] = m.gamma[j] * dy_v + m.beta[j] * dy_i;
+        if m.spec == Spectrum::Legendre {
+            for j in 0..n {
+                let d = 1.0 + SURROGATE_BETA * (vp[j] - m.theta).abs();
+                sc.dldd[j] = sc.lam_v[j] + sc.gs[j] / (d * d);
+            }
+            let d = LEG_D;
+            for g in 0..n / d {
+                let a = &m.leg[g * d * d..(g + 1) * d * d];
+                for q in 0..d {
+                    let mut acc = 0.0;
+                    for p in 0..d {
+                        acc += a[p * d + q] * sc.dldd[g * d + p];
+                    }
+                    sc.lam_v[g * d + q] = acc;
+                }
+            }
+        } else {
+            for j in 0..n {
+                let d = 1.0 + SURROGATE_BETA * (vp[j] - m.theta).abs();
+                let dy_v = sc.lam_v[j] + sc.gs[j] / (d * d);
+                let dy_i = sc.lam_i[j];
+                sc.dldd[j] = m.c0[j] * dy_v + m.c1[j] * dy_i;
+                sc.lam_v[j] = m.a00[j] * dy_v + m.a10[j] * dy_i;
+                sc.lam_i[j] = m.a01[j] * dy_v + m.a11[j] * dy_i;
+                if m.train_tau {
+                    let (pv, pi, dr) = (sc.pv[t * n + j], sc.pi[t * n + j], sc.drv[t * n + j]);
+                    g.ent[j] += dy_v * pv; // α
+                    g.ent[n + j] += dy_i * pi; // β
+                    g.ent[2 * n + j] += dy_v * pi; // γ
+                    g.ent[3 * n + j] += dy_v * dr; // δ
+                    g.ent[4 * n + j] += dy_i * dr; // 1 − β
+                }
+            }
         }
         for &j in &m.codes[chars[pos + t] as usize] {
             let col = &mut g.win[j as usize * n..(j as usize + 1) * n];
@@ -415,6 +606,8 @@ pub struct Trainer {
     grads: Vec<Grads>,
     scratch: Vec<Scratch>,
     opt: [Adam64; 5],
+    opt_tau: Adam64,
+    gtau: Vec<f64>,
     step: i32,
 }
 
@@ -439,6 +632,9 @@ impl Trainer {
                     lam_i: vec![0.0; n],
                     dldd: vec![0.0; n],
                     gs: vec![0.0; n],
+                    pv: vec![0.0; if m.train_tau { t_len * n } else { 0 }],
+                    pi: vec![0.0; if m.train_tau { t_len * n } else { 0 }],
+                    drv: vec![0.0; if m.train_tau { t_len * n } else { 0 }],
                 })
                 .collect(),
             opt: [
@@ -448,6 +644,8 @@ impl Trainer {
                 Adam64::new(V),
                 Adam64::new(m.ww.len()),
             ],
+            opt_tau: Adam64::new(if m.train_tau { n } else { 0 }),
+            gtau: vec![0.0; if m.train_tau { n } else { 0 }],
             step: 0,
         }
     }
@@ -495,7 +693,18 @@ impl Trainer {
             }
             bits += g.bits;
             spikes += g.spikes;
-            let norm = [&g.win, &g.wrec, &g.r, &g.b, &g.ww]
+            // d loss / d log τ_m = τ_m · Σ_k (d loss / d entry_k)(d entry_k / d τ_m).
+            if m.train_tau {
+                for j in 0..n {
+                    let (_, dm, _) = lif_entry_grads(m.taus_m[j], TAU_S, 1.0, 1.0).expect("tau grads");
+                    let mut acc = 0.0;
+                    for k in 0..5 {
+                        acc += g.ent[k * n + j] * dm[k];
+                    }
+                    self.gtau[j] = m.taus_m[j] * acc;
+                }
+            }
+            let norm = [&g.win, &g.wrec, &g.r, &g.b, &g.ww, &self.gtau]
                 .iter()
                 .map(|v| v.iter().map(|x| x * x).sum::<f64>())
                 .sum::<f64>()
@@ -508,6 +717,14 @@ impl Trainer {
             self.opt[2].step(&mut m.r, &g.r, lr, scale, t);
             self.opt[3].step(&mut m.b, &g.b, lr, scale, t);
             self.opt[4].step(&mut m.ww, &g.ww, lr, scale, t);
+            if m.train_tau {
+                self.opt_tau.step(&mut m.ltau, &self.gtau, lr, scale, t);
+                for j in 0..n {
+                    m.ltau[j] = m.ltau[j].clamp(TAU_TRAIN_LO.ln(), TAU_TRAIN_HI.ln());
+                    m.taus_m[j] = m.ltau[j].exp();
+                }
+                m.refresh_lif().expect("refresh");
+            }
         }
         let preds = (windows * self.t_len * self.streams) as f64;
         (bits / preds, spikes as f64 / (preds * n as f64))
@@ -588,7 +805,19 @@ pub fn mirror_rate(m: &Model, chars: &[u8], skip: usize) -> f64 {
 /// Build a model whose initial spike rate on `calib` (after `skip` warm-up
 /// characters) meets `target`, by 24 steps of geometric bisection on g_in.
 pub fn calibrated(
+    cfg: ModelCfg,
+    calib: &[u8],
+    skip: usize,
+    target: f64,
+) -> Result<(Model, f64), SnnError> {
+    calibrated_spec(cfg, Spectrum::LogSpaced, false, calib, skip, target)
+}
+
+/// As [`calibrated`], for any spectrum.
+pub fn calibrated_spec(
     mut cfg: ModelCfg,
+    spec: Spectrum,
+    train_tau: bool,
     calib: &[u8],
     skip: usize,
     target: f64,
@@ -596,7 +825,7 @@ pub fn calibrated(
     let (mut lo, mut hi) = (0.1f64, 100.0f64);
     for _ in 0..24 {
         cfg.g_in = (lo * hi).sqrt();
-        let m = Model::new(cfg)?;
+        let m = Model::with_spectrum(cfg, spec, train_tau)?;
         if mirror_rate(&m, calib, skip) < target {
             lo = cfg.g_in;
         } else {
@@ -604,7 +833,7 @@ pub fn calibrated(
         }
     }
     cfg.g_in = (lo * hi).sqrt();
-    let m = Model::new(cfg)?;
+    let m = Model::with_spectrum(cfg, spec, train_tau)?;
     let rate = mirror_rate(&m, calib, skip);
     Ok((m, rate))
 }
@@ -652,6 +881,32 @@ mod tests {
                 assert!(mirror_matches_crate(&m, &chars).unwrap(), "{enc:?} rho0={rho0}");
             }
         }
+    }
+
+    #[test]
+    fn mirror_and_crate_agree_for_every_spectrum() {
+        let chars = synth(3000, 7);
+        for spec in [Spectrum::LogSpaced, Spectrum::Shared8, Spectrum::Resonator, Spectrum::Legendre] {
+            for rho0 in [0.0, 1.0] {
+                let cfg = ModelCfg { n: 48, enc: Encoding::OneHot, rho0, g_in: 3.0, k: 0, seed: 11 };
+                let m = Model::with_spectrum(cfg, spec, false).unwrap();
+                assert!(mirror_matches_crate(&m, &chars).unwrap(), "{spec:?} rho0={rho0}");
+            }
+        }
+    }
+
+    /// Training τ moves the time constants, keeps them in bounds, and the
+    /// mirror still matches the crate afterwards.
+    #[test]
+    fn trained_tau_stays_consistent_with_the_crate() {
+        let chars = synth(4000, 9);
+        let cfg = ModelCfg { n: 48, enc: Encoding::OneHot, rho0: 0.5, g_in: 3.0, k: 0, seed: 2 };
+        let mut m = Model::with_spectrum(cfg, Spectrum::Shared8, true).unwrap();
+        let mut tr = Trainer::new(&m, 4, 32, 2);
+        tr.epoch(&mut m, &chars, 0.01);
+        assert!(m.taus_m.iter().any(|&t| (t - 8.0).abs() > 1e-6));
+        assert!(m.taus_m.iter().all(|&t| (TAU_TRAIN_LO..=TAU_TRAIN_HI).contains(&t)));
+        assert!(mirror_matches_crate(&m, &chars).unwrap());
     }
 
     /// The readout, bias and window gradients are exact (no surrogate on
@@ -707,6 +962,9 @@ impl Model {
         let mut out = Vec::new();
         for a in [&self.win, &self.wrec, &self.r, &self.b, &self.ww] {
             put(&mut out, a);
+        }
+        if self.train_tau {
+            put(&mut out, &self.taus_m);
         }
         std::fs::write(path, out)
     }

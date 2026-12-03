@@ -15,3 +15,4 @@ pub mod common;
 pub mod encoding;
 pub mod snn;
 pub mod gru;
+pub mod spectrum;
