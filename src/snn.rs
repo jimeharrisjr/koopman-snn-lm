@@ -22,7 +22,7 @@ use crate::corpus::V;
 use crate::encoding::Encoding;
 use crate::reservoir::{Rng, TAU_M_HI, TAU_M_LO, TAU_S};
 use faer::Mat;
-use crate::spectrum::{legendre_block, legendre_window, resonator_params, LEG_D};
+use crate::spectrum::{legendre_block, legendre_window, res_entries, res_entry_grads, resonator_params, LEG_D};
 use kdmd_snn::neuron::lif_entry_grads;
 use kdmd_snn::{KoopmanLayer, Network, Operator, SnnError, SpikeVec};
 
@@ -62,6 +62,9 @@ impl Spectrum {
 /// Bounds on a trained membrane time constant (τ_s = 0.5 stays separated).
 pub const TAU_TRAIN_LO: f64 = 0.6;
 pub const TAU_TRAIN_HI: f64 = 512.0;
+/// Lower bound on a trained resonator decay time (no second time constant
+/// to stay clear of).
+pub const RES_TAU_LO: f64 = 0.1;
 
 #[derive(Clone)]
 pub struct Model {
@@ -92,6 +95,8 @@ pub struct Model {
     /// parameter when `train_tau`).
     pub taus_m: Vec<f64>,
     pub ltau: Vec<f64>,
+    /// Resonator angles (trained with `log τ` when `train_tau`).
+    pub omega: Vec<f64>,
     /// Legendre blocks, row-major: leg[(g·D + p)·D + q].
     pub leg: Vec<f64>,
     pub theta: f64,
@@ -114,7 +119,7 @@ impl Model {
 
     pub fn with_spectrum(cfg: ModelCfg, spec: Spectrum, train_tau: bool) -> Result<Self, SnnError> {
         let n = cfg.n;
-        assert!(!train_tau || spec.is_lif(), "only LIF time constants are trained");
+        assert!(!train_tau || spec != Spectrum::Legendre, "Legendre blocks are not trained");
         let codes = cfg.enc.codes();
         let d_in = cfg.enc.d_in();
         let mean_active = codes.iter().map(|c| c.len()).sum::<usize>() as f64 / V as f64;
@@ -146,6 +151,7 @@ impl Model {
             c1: Vec::new(),
             taus_m: Vec::new(),
             ltau: Vec::new(),
+            omega: Vec::new(),
             leg: Vec::new(),
             theta: 1.0,
         };
@@ -163,6 +169,9 @@ impl Model {
                 m.a11 = (0..n).map(|j| rho[j] * omega[j].cos()).collect();
                 m.c0 = (0..n).map(|j| 1.0 - rho[j]).collect();
                 m.c1 = vec![0.0; n];
+                m.taus_m = taus_for(spec, n);
+                m.ltau = m.taus_m.iter().map(|t| t.ln()).collect();
+                m.omega = omega;
             }
             Spectrum::Legendre => {
                 let d = LEG_D;
@@ -208,6 +217,19 @@ impl Model {
         assert_eq!(probe.jumps(), &[-probe.theta(), 0.0]);
         self.theta = probe.theta();
         Ok(())
+    }
+
+    /// Rebuild the resonator blocks from `taus_m` and `omega`.
+    pub fn refresh_res(&mut self) {
+        for j in 0..self.cfg.n {
+            let e = res_entries(self.taus_m[j], self.omega[j]);
+            self.a00[j] = e[0];
+            self.a11[j] = e[1];
+            self.a01[j] = e[2];
+            self.c0[j] = e[3];
+            self.c1[j] = e[4];
+            self.a10[j] = e[5];
+        }
     }
 
     pub fn n_params(&self) -> usize {
@@ -385,7 +407,8 @@ pub struct Grads {
     pub b: Vec<f64>,
     pub ww: Vec<f64>,
     /// Propagator-entry gradients, ent[k·n + j] with k over [α, β, γ, δ, 1−β]
-    /// (the crate's `lif_entry_grads` order); empty unless τ is trained.
+    /// (the crate's `lif_entry_grads` order) and then the lower-left block
+    /// entry a10; empty unless the operator is trained.
     pub ent: Vec<f64>,
     pub bits: f64,
     pub spikes: u64,
@@ -398,7 +421,7 @@ impl Grads {
             r: vec![0.0; m.r.len()],
             b: vec![0.0; V],
             ww: vec![0.0; m.ww.len()],
-            ent: vec![0.0; if m.train_tau { 5 * m.cfg.n } else { 0 }],
+            ent: vec![0.0; if m.train_tau { 6 * m.cfg.n } else { 0 }],
             bits: 0.0,
             spikes: 0,
         }
@@ -555,6 +578,7 @@ fn window_pass(
                     g.ent[2 * n + j] += dy_v * pi; // γ
                     g.ent[3 * n + j] += dy_v * dr; // δ
                     g.ent[4 * n + j] += dy_i * dr; // 1 − β
+                    g.ent[5 * n + j] += dy_i * pv; // a10
                 }
             }
         }
@@ -607,6 +631,7 @@ pub struct Trainer {
     scratch: Vec<Scratch>,
     opt: [Adam64; 5],
     opt_tau: Adam64,
+    opt_om: Adam64,
     gtau: Vec<f64>,
     step: i32,
 }
@@ -645,7 +670,8 @@ impl Trainer {
                 Adam64::new(m.ww.len()),
             ],
             opt_tau: Adam64::new(if m.train_tau { n } else { 0 }),
-            gtau: vec![0.0; if m.train_tau { n } else { 0 }],
+            opt_om: Adam64::new(if m.train_tau && m.spec == Spectrum::Resonator { n } else { 0 }),
+            gtau: vec![0.0; if !m.train_tau { 0 } else if m.spec == Spectrum::Resonator { 2 * n } else { n }],
             step: 0,
         }
     }
@@ -694,7 +720,20 @@ impl Trainer {
             bits += g.bits;
             spikes += g.spikes;
             // d loss / d log τ_m = τ_m · Σ_k (d loss / d entry_k)(d entry_k / d τ_m).
-            if m.train_tau {
+            let res = m.spec == Spectrum::Resonator;
+            if m.train_tau && res {
+                // Chain rule through the six entries to (log τ, ω).
+                for j in 0..n {
+                    let (dl, dw) = res_entry_grads(m.taus_m[j], m.omega[j]);
+                    let (mut al, mut aw) = (0.0, 0.0);
+                    for k in 0..6 {
+                        al += g.ent[k * n + j] * dl[k];
+                        aw += g.ent[k * n + j] * dw[k];
+                    }
+                    self.gtau[j] = al;
+                    self.gtau[n + j] = aw;
+                }
+            } else if m.train_tau {
                 for j in 0..n {
                     let (_, dm, _) = lif_entry_grads(m.taus_m[j], TAU_S, 1.0, 1.0).expect("tau grads");
                     let mut acc = 0.0;
@@ -717,7 +756,16 @@ impl Trainer {
             self.opt[2].step(&mut m.r, &g.r, lr, scale, t);
             self.opt[3].step(&mut m.b, &g.b, lr, scale, t);
             self.opt[4].step(&mut m.ww, &g.ww, lr, scale, t);
-            if m.train_tau {
+            if m.train_tau && res {
+                self.opt_tau.step(&mut m.ltau, &self.gtau[..n], lr, scale, t);
+                self.opt_om.step(&mut m.omega, &self.gtau[n..], lr, scale, t);
+                for j in 0..n {
+                    m.ltau[j] = m.ltau[j].clamp(RES_TAU_LO.ln(), TAU_TRAIN_HI.ln());
+                    m.taus_m[j] = m.ltau[j].exp();
+                    m.omega[j] = m.omega[j].clamp(0.0, std::f64::consts::PI);
+                }
+                m.refresh_res();
+            } else if m.train_tau {
                 self.opt_tau.step(&mut m.ltau, &self.gtau, lr, scale, t);
                 for j in 0..n {
                     m.ltau[j] = m.ltau[j].clamp(TAU_TRAIN_LO.ln(), TAU_TRAIN_HI.ln());
@@ -909,6 +957,34 @@ mod tests {
         assert!(mirror_matches_crate(&m, &chars).unwrap());
     }
 
+    /// Gate G4, training part: a trained resonator moves τ and ω, keeps
+    /// them inside the clamps, round-trips through save/load, and the
+    /// mirror still matches the crate.
+    #[test]
+    fn trained_resonator_stays_consistent_with_the_crate() {
+        let chars = synth(4000, 9);
+        let cfg = ModelCfg { n: 48, enc: Encoding::OneHot, rho0: 0.5, g_in: 3.0, k: 0, seed: 2 };
+        let fixed = Model::with_spectrum(cfg, Spectrum::Resonator, false).unwrap();
+        let mut m = Model::with_spectrum(cfg, Spectrum::Resonator, true).unwrap();
+        assert_eq!(fixed.a00, m.a00);
+        let (t0, w0) = (m.taus_m.clone(), m.omega.clone());
+        let mut re = m.clone();
+        re.refresh_res();
+        assert_eq!((&re.a00, &re.a01, &re.a10, &re.a11, &re.c0), (&m.a00, &m.a01, &m.a10, &m.a11, &m.c0));
+        let mut tr = Trainer::new(&m, 4, 32, 2);
+        tr.epoch(&mut m, &chars, 0.01);
+        assert!(m.taus_m.iter().zip(&t0).any(|(a, b)| (a - b).abs() > 1e-6));
+        assert!(m.omega.iter().zip(&w0).any(|(a, b)| (a - b).abs() > 1e-6));
+        assert!(m.taus_m.iter().all(|&t| (RES_TAU_LO * 0.999999..=TAU_TRAIN_HI * 1.000001).contains(&t)));
+        assert!(m.omega.iter().all(|&w| (0.0..=std::f64::consts::PI).contains(&w)));
+        assert!(mirror_matches_crate(&m, &chars).unwrap());
+        let path = std::env::temp_dir().join("kslm-rtau-test.bin");
+        m.save(path.to_str().unwrap()).unwrap();
+        let back = Model::load_spec(cfg, Spectrum::Resonator, true, path.to_str().unwrap()).unwrap();
+        assert_eq!(back.a00, m.a00);
+        assert_eq!(back.omega, m.omega);
+    }
+
     /// The readout, bias and window gradients are exact (no surrogate on
     /// that path): check them against central finite differences.
     #[test]
@@ -965,6 +1041,7 @@ impl Model {
         }
         if self.train_tau {
             put(&mut out, &self.taus_m);
+            put(&mut out, &self.omega);
         }
         std::fs::write(path, out)
     }
@@ -979,7 +1056,7 @@ impl Model {
         let mut m = Model::with_spectrum(cfg, spec, train_tau)
             .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
         let bytes = std::fs::read(path)?;
-        let total: usize = m.n_params() + if train_tau { m.cfg.n } else { 0 };
+        let total: usize = m.n_params() + if train_tau { m.taus_m.len() + m.omega.len() } else { 0 };
         if bytes.len() != total * 8 {
             return Err(std::io::Error::other(format!(
                 "{path}: {} bytes, expected {}", bytes.len(), total * 8
@@ -996,7 +1073,14 @@ impl Model {
                 *x = it.next().unwrap();
             }
             m.ltau = m.taus_m.iter().map(|t| t.ln()).collect();
-            m.refresh_lif().map_err(|e| std::io::Error::other(format!("{e:?}")))?;
+            if spec == Spectrum::Resonator {
+                for x in m.omega.iter_mut() {
+                    *x = it.next().unwrap();
+                }
+                m.refresh_res();
+            } else {
+                m.refresh_lif().map_err(|e| std::io::Error::other(format!("{e:?}")))?;
+            }
         }
         Ok(m)
     }

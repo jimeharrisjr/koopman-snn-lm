@@ -28,6 +28,22 @@ pub fn resonator_params(n: usize) -> (Vec<f64>, Vec<f64>) {
     (rho, omega)
 }
 
+/// Resonator block and coupling entries from decay time `tau` and angle
+/// `omega`, ordered `[a00, a11, a01, c0, c1, a10]` (the first five slots
+/// match the crate's LIF entry order `[α, β, γ, δ, 1−β]`).
+pub fn res_entries(tau: f64, omega: f64) -> [f64; 6] {
+    let rho = (-1.0 / tau).exp();
+    [rho * omega.cos(), rho * omega.cos(), -rho * omega.sin(), 1.0 - rho, 0.0, rho * omega.sin()]
+}
+
+/// Derivatives of [`res_entries`] with respect to `log tau` and `omega`.
+pub fn res_entry_grads(tau: f64, omega: f64) -> ([f64; 6], [f64; 6]) {
+    let rho = (-1.0 / tau).exp();
+    let dr = rho / tau; // dρ / d log τ
+    let (s, c) = omega.sin_cos();
+    ([dr * c, dr * c, -dr * s, -dr, 0.0, dr * s], [-rho * s, -rho * s, -rho * c, 0.0, 0.0, rho * c])
+}
+
 /// Window of Legendre group `g` of `groups`.
 pub fn legendre_window(g: usize, groups: usize) -> f64 {
     if groups == 1 {
@@ -162,6 +178,21 @@ mod tests {
             seen[(RES_SHUFFLE * j) % 512] = true;
         }
         assert!(seen.iter().all(|&s| s));
+    }
+
+    /// Gate G4, derivative part.
+    #[test]
+    fn resonator_entry_grads_match_finite_differences() {
+        for &(tau, om) in &[(0.1, 0.0), (0.7, 0.3), (8.0, 1.7), (64.0, 3.1), (400.0, 0.098)] {
+            let (dl, dw) = res_entry_grads(tau, om);
+            let h = 1e-6;
+            let (p, m) = (res_entries(tau * (h as f64).exp(), om), res_entries(tau * (-h as f64).exp(), om));
+            let (pw, mw) = (res_entries(tau, om + h), res_entries(tau, om - h));
+            for k in 0..6 {
+                assert!(((p[k] - m[k]) / (2.0 * h) - dl[k]).abs() < 1e-8, "dlog tau entry {k} at {tau},{om}");
+                assert!(((pw[k] - mw[k]) / (2.0 * h) - dw[k]).abs() < 1e-8, "domega entry {k} at {tau},{om}");
+            }
+        }
     }
 
     /// Gate G3, Legendre part.
