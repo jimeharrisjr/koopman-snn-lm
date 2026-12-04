@@ -1,0 +1,61 @@
+[Dtau-check-s0] Shared8 trained operator, params 290331 g_in 6.6042 initial rate 0.1000; G1 4.7549 PASS
+[Dtau-check-s0] epoch  1 lr 0.01000 train 2.5591 rate 0.0958 | monitor valid 2.4053 | 174 s
+[Dtau-check-s0] epoch  2 lr 0.01000 train 2.2280 rate 0.0894 | monitor valid 2.2967 | 342 s
+[Dtau-check-s0] epoch  3 lr 0.01000 train 2.1608 rate 0.0874 | monitor valid 2.2514 | 511 s
+[Dtau-check-s0] epoch  4 lr 0.01000 train 2.1286 rate 0.0860 | monitor valid 2.2285 | 680 s
+[Dtau-check-s0] epoch  5 lr 0.01000 train 2.1084 rate 0.0850 | monitor valid 2.2149 | 848 s
+[Dtau-check-s0] epoch  6 lr 0.00250 train 2.0316 rate 0.0868 | monitor valid 2.1147 | 1016 s
+[Dtau-check-s0] epoch  7 lr 0.00250 train 2.0091 rate 0.0878 | monitor valid 2.1041 | 1185 s
+[Dtau-check-s0] epoch  8 lr 0.00062 train 1.9880 rate 0.0886 | monitor valid 2.0778 | 1354 s
+[Dtau-check-s0] epoch  9 lr 0.00062 train 1.9803 rate 0.0891 | monitor valid 2.0739 | 1523 s
+[Dtau-check-s0] epoch 10 lr 0.00062 train 1.9763 rate 0.0894 | monitor valid 2.0703 | 1693 s
+[Dtau-check-s0] FINAL valid 2.07181 test 2.05186 (SE 0.0030) rate 0.0892 | G2 PASS | 1889 s
+G0 PASS: valid 2.07181 test 2.05186
+[Dtau-s1] Shared8 trained operator, params 290331 g_in 6.5254 initial rate 0.1000; G1 4.7549 PASS
+[Dtau-s1] epoch  1 lr 0.01000 train 2.5567 rate 0.0962 | monitor valid 2.4000 | 149 s
+[Dtau-s1] epoch  2 lr 0.01000 train 2.2192 rate 0.0901 | monitor valid 2.2888 | 317 s
+[Dtau-s1] epoch  3 lr 0.01000 train 2.1544 rate 0.0870 | monitor valid 2.2516 | 485 s
+[Dtau-s1] epoch  4 lr 0.01000 train 2.1239 rate 0.0854 | monitor valid 2.2284 | 652 s
+[Dtau-s1] epoch  5 lr 0.01000 train 2.1038 rate 0.0843 | monitor valid 2.2106 | 820 s
+[Dtau-s1] epoch  6 lr 0.00250 train 2.0265 rate 0.0860 | monitor valid 2.1159 | 988 s
+[Dtau-s1] epoch  7 lr 0.00250 train 2.0045 rate 0.0872 | monitor valid 2.1056 | 1156 s
+[Dtau-s1] epoch  8 lr 0.00062 train 1.9845 rate 0.0880 | monitor valid 2.0810 | 1326 s
+[Dtau-s1] epoch  9 lr 0.00062 train 1.9766 rate 0.0884 | monitor valid 2.0777 | 1496 s
+[Dtau-s1] epoch 10 lr 0.00062 train 1.9724 rate 0.0887 | monitor valid 2.0751 | 1666 s
+[Dtau-s1] FINAL valid 2.07508 test 2.04425 (SE 0.0030) rate 0.0888 | G2 PASS | 1879 s
+[Ltau-s1] LogSpaced trained operator, params 290331 g_in 4.0882 initial rate 0.1000; G1 4.7549 PASS
+[Ltau-s1] epoch  1 lr 0.01000 train 2.4898 rate 0.0880 | monitor valid 2.4349 | 136 s
+[Ltau-s1] epoch  2 lr 0.01000 train 2.2929 rate 0.0879 | monitor valid 2.3676 | 289 s
+[Ltau-s1] epoch  3 lr 0.01000 train 2.2464 rate 0.0883 | monitor valid 2.3281 | 456 s
+[Ltau-s1] epoch  4 lr 0.01000 train 2.2202 rate 0.0884 | monitor valid 2.3088 | 624 s
+[Ltau-s1] epoch  5 lr 0.01000 train 2.2025 rate 0.0887 | monitor valid 2.2912 | 791 s
+[Ltau-s1] epoch  6 lr 0.00250 train 2.1297 rate 0.0911 | monitor valid 2.2073 | 960 s
+[Ltau-s1] epoch  7 lr 0.00250 train 2.1118 rate 0.0930 | monitor valid 2.1999 | 1129 s
+[Ltau-s1] epoch  8 lr 0.00062 train 2.0910 rate 0.0947 | monitor valid 2.1722 | 1299 s
+[Ltau-s1] epoch  9 lr 0.00062 train 2.0853 rate 0.0959 | monitor valid 2.1678 | 1470 s
+[Ltau-s1] epoch 10 lr 0.00062 train 2.0815 rate 0.0968 | monitor valid 2.1664 | 1641 s
+[Ltau-s1] FINAL valid 2.16583 test 2.13628 (SE 0.0030) rate 0.0973 | G2 PASS | 1882 s
+[Dtau-s2] Shared8 trained operator, params 290331 g_in 6.6483 initial rate 0.1000; G1 4.7549 PASS
+[Dtau-s2] epoch  1 lr 0.01000 train 2.5528 rate 0.0939 | monitor valid 2.3811 | 137 s
+[Dtau-s2] epoch  2 lr 0.01000 train 2.2117 rate 0.0876 | monitor valid 2.2766 | 270 s
+[Dtau-s2] epoch  3 lr 0.01000 train 2.1469 rate 0.0850 | monitor valid 2.2471 | 401 s
+[Dtau-s2] epoch  4 lr 0.01000 train 2.1160 rate 0.0833 | monitor valid 2.2223 | 531 s
+[Dtau-s2] epoch  5 lr 0.01000 train 2.0971 rate 0.0824 | monitor valid 2.2075 | 661 s
+[Dtau-s2] epoch  6 lr 0.00250 train 2.0213 rate 0.0841 | monitor valid 2.1098 | 791 s
+[Dtau-s2] epoch  7 lr 0.00250 train 1.9977 rate 0.0852 | monitor valid 2.0979 | 921 s
+[Dtau-s2] epoch  8 lr 0.00062 train 1.9760 rate 0.0860 | monitor valid 2.0723 | 1052 s
+[Dtau-s2] epoch  9 lr 0.00062 train 1.9685 rate 0.0865 | monitor valid 2.0676 | 1183 s
+[Dtau-s2] epoch 10 lr 0.00062 train 1.9645 rate 0.0868 | monitor valid 2.0670 | 1313 s
+[Dtau-s2] FINAL valid 2.06620 test 2.04132 (SE 0.0030) rate 0.0869 | G2 PASS | 1498 s
+[Ltau-s2] LogSpaced trained operator, params 290331 g_in 4.4575 initial rate 0.1000; G1 4.7549 PASS
+[Ltau-s2] epoch  1 lr 0.01000 train 2.4703 rate 0.0851 | monitor valid 2.4117 | 133 s
+[Ltau-s2] epoch  2 lr 0.01000 train 2.2693 rate 0.0851 | monitor valid 2.3436 | 262 s
+[Ltau-s2] epoch  3 lr 0.01000 train 2.2201 rate 0.0852 | monitor valid 2.3111 | 391 s
+[Ltau-s2] epoch  4 lr 0.01000 train 2.1954 rate 0.0854 | monitor valid 2.2914 | 521 s
+[Ltau-s2] epoch  5 lr 0.01000 train 2.1769 rate 0.0854 | monitor valid 2.2767 | 650 s
+[Ltau-s2] epoch  6 lr 0.00250 train 2.1038 rate 0.0875 | monitor valid 2.1837 | 780 s
+[Ltau-s2] epoch  7 lr 0.00250 train 2.0856 rate 0.0890 | monitor valid 2.1765 | 911 s
+[Ltau-s2] epoch  8 lr 0.00062 train 2.0656 rate 0.0903 | monitor valid 2.1501 | 1041 s
+[Ltau-s2] epoch  9 lr 0.00062 train 2.0605 rate 0.0913 | monitor valid 2.1482 | 1172 s
+[Ltau-s2] epoch 10 lr 0.00062 train 2.0569 rate 0.0919 | monitor valid 2.1456 | 1304 s
+[Ltau-s2] FINAL valid 2.14458 test 2.11426 (SE 0.0030) rate 0.0922 | G2 PASS | 1498 s

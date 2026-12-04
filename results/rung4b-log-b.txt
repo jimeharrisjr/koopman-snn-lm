@@ -1,0 +1,36 @@
+[Rtau-s0] Resonator trained operator, params 290843 g_in 3.6224 initial rate 0.1000; G1 4.7549 PASS
+[Rtau-s0] epoch  1 lr 0.01000 train 2.3592 rate 0.1151 | monitor valid 2.3407 | 178 s
+[Rtau-s0] epoch  2 lr 0.01000 train 2.1914 rate 0.1146 | monitor valid 2.2688 | 350 s
+[Rtau-s0] epoch  3 lr 0.01000 train 2.1467 rate 0.1135 | monitor valid 2.2444 | 522 s
+[Rtau-s0] epoch  4 lr 0.01000 train 2.1229 rate 0.1127 | monitor valid 2.2277 | 695 s
+[Rtau-s0] epoch  5 lr 0.01000 train 2.1058 rate 0.1124 | monitor valid 2.2083 | 867 s
+[Rtau-s0] epoch  6 lr 0.00250 train 2.0275 rate 0.1143 | monitor valid 2.1043 | 1040 s
+[Rtau-s0] epoch  7 lr 0.00250 train 2.0031 rate 0.1157 | monitor valid 2.0933 | 1214 s
+[Rtau-s0] epoch  8 lr 0.00062 train 1.9815 rate 0.1165 | monitor valid 2.0674 | 1388 s
+[Rtau-s0] epoch  9 lr 0.00062 train 1.9732 rate 0.1170 | monitor valid 2.0633 | 1562 s
+[Rtau-s0] epoch 10 lr 0.00062 train 1.9690 rate 0.1174 | monitor valid 2.0590 | 1728 s
+[Rtau-s0] FINAL valid 2.05918 test 2.03865 (SE 0.0030) rate 0.1176 | G2 PASS | 1988 s
+[Rtau-s1] Resonator trained operator, params 290843 g_in 3.4370 initial rate 0.1000; G1 4.7549 PASS
+[Rtau-s1] epoch  1 lr 0.01000 train 2.3658 rate 0.1180 | monitor valid 2.3408 | 178 s
+[Rtau-s1] epoch  2 lr 0.01000 train 2.1997 rate 0.1167 | monitor valid 2.2741 | 350 s
+[Rtau-s1] epoch  3 lr 0.01000 train 2.1546 rate 0.1152 | monitor valid 2.2474 | 522 s
+[Rtau-s1] epoch  4 lr 0.01000 train 2.1293 rate 0.1143 | monitor valid 2.2269 | 695 s
+[Rtau-s1] epoch  5 lr 0.01000 train 2.1107 rate 0.1133 | monitor valid 2.2160 | 867 s
+[Rtau-s1] epoch  6 lr 0.00250 train 2.0321 rate 0.1156 | monitor valid 2.1147 | 1040 s
+[Rtau-s1] epoch  7 lr 0.00250 train 2.0076 rate 0.1170 | monitor valid 2.0985 | 1214 s
+[Rtau-s1] epoch  8 lr 0.00062 train 1.9860 rate 0.1180 | monitor valid 2.0755 | 1388 s
+[Rtau-s1] epoch  9 lr 0.00062 train 1.9781 rate 0.1185 | monitor valid 2.0685 | 1562 s
+[Rtau-s1] epoch 10 lr 0.00062 train 1.9739 rate 0.1189 | monitor valid 2.0669 | 1698 s
+[Rtau-s1] FINAL valid 2.06658 test 2.04007 (SE 0.0030) rate 0.1191 | G2 PASS | 1973 s
+[Rtau-s2] Resonator trained operator, params 290843 g_in 3.7514 initial rate 0.1000; G1 4.7549 PASS
+[Rtau-s2] epoch  1 lr 0.01000 train 2.3629 rate 0.1151 | monitor valid 2.3397 | 176 s
+[Rtau-s2] epoch  2 lr 0.01000 train 2.1964 rate 0.1144 | monitor valid 2.2741 | 347 s
+[Rtau-s2] epoch  3 lr 0.01000 train 2.1528 rate 0.1134 | monitor valid 2.2435 | 519 s
+[Rtau-s2] epoch  4 lr 0.01000 train 2.1290 rate 0.1126 | monitor valid 2.2247 | 691 s
+[Rtau-s2] epoch  5 lr 0.01000 train 2.1129 rate 0.1121 | monitor valid 2.2188 | 864 s
+[Rtau-s2] epoch  6 lr 0.00250 train 2.0345 rate 0.1143 | monitor valid 2.1124 | 1037 s
+[Rtau-s2] epoch  7 lr 0.00250 train 2.0102 rate 0.1157 | monitor valid 2.1015 | 1211 s
+[Rtau-s2] epoch  8 lr 0.00062 train 1.9888 rate 0.1168 | monitor valid 2.0760 | 1385 s
+[Rtau-s2] epoch  9 lr 0.00062 train 1.9807 rate 0.1174 | monitor valid 2.0717 | 1534 s
+[Rtau-s2] epoch 10 lr 0.00062 train 1.9764 rate 0.1177 | monitor valid 2.0691 | 1670 s
+[Rtau-s2] FINAL valid 2.06799 test 2.04469 (SE 0.0030) rate 0.1177 | G2 PASS | 1954 s
