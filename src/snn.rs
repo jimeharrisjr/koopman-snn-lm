@@ -66,6 +66,24 @@ pub const TAU_TRAIN_HI: f64 = 512.0;
 /// to stay clear of).
 pub const RES_TAU_LO: f64 = 0.1;
 
+/// Departures from a spectrum's registered construction (rung 4 controls).
+#[derive(Clone, Debug)]
+pub struct Opts {
+    /// Synaptic time constant of the LIF spectra.
+    pub tau_s: f64,
+    /// Lower clamp on a trained LIF membrane time constant.
+    pub tau_lo: f64,
+    /// Membrane time constants to use in place of the spectrum's own (LIF).
+    pub taus: Option<Vec<f64>>,
+    /// Resonator with every angle zero: a leaky integrator, no rotation.
+    pub zero_omega: bool,
+}
+impl Default for Opts {
+    fn default() -> Self {
+        Opts { tau_s: TAU_S, tau_lo: TAU_TRAIN_LO, taus: None, zero_omega: false }
+    }
+}
+
 #[derive(Clone)]
 pub struct Model {
     pub cfg: ModelCfg,
@@ -97,6 +115,9 @@ pub struct Model {
     pub ltau: Vec<f64>,
     /// Resonator angles (trained with `log τ` when `train_tau`).
     pub omega: Vec<f64>,
+    /// Synaptic time constant and lower τ_m clamp (LIF spectra).
+    pub tau_s: f64,
+    pub tau_lo: f64,
     /// Legendre blocks, row-major: leg[(g·D + p)·D + q].
     pub leg: Vec<f64>,
     pub theta: f64,
@@ -118,7 +139,13 @@ impl Model {
     }
 
     pub fn with_spectrum(cfg: ModelCfg, spec: Spectrum, train_tau: bool) -> Result<Self, SnnError> {
+        Self::with_opts(cfg, spec, train_tau, &Opts::default())
+    }
+
+    pub fn with_opts(cfg: ModelCfg, spec: Spectrum, train_tau: bool, opts: &Opts) -> Result<Self, SnnError> {
         let n = cfg.n;
+        assert!(opts.taus.is_none() || spec.is_lif(), "custom time constants are for LIF spectra");
+        assert!(!opts.zero_omega || (spec == Spectrum::Resonator && !train_tau));
         assert!(!train_tau || spec != Spectrum::Legendre, "Legendre blocks are not trained");
         let codes = cfg.enc.codes();
         let d_in = cfg.enc.d_in();
@@ -152,17 +179,28 @@ impl Model {
             taus_m: Vec::new(),
             ltau: Vec::new(),
             omega: Vec::new(),
+            tau_s: opts.tau_s,
+            tau_lo: opts.tau_lo,
             leg: Vec::new(),
             theta: 1.0,
         };
         match spec {
             Spectrum::LogSpaced | Spectrum::Shared8 => {
-                m.taus_m = taus_for(spec, n);
+                m.taus_m = match &opts.taus {
+                    Some(t) => {
+                        assert_eq!(t.len(), n);
+                        t.clone()
+                    }
+                    None => taus_for(spec, n),
+                };
                 m.ltau = m.taus_m.iter().map(|t| t.ln()).collect();
                 m.refresh_lif()?;
             }
             Spectrum::Resonator => {
-                let (rho, omega) = resonator_params(n);
+                let (rho, mut omega) = resonator_params(n);
+                if opts.zero_omega {
+                    omega.fill(0.0);
+                }
                 m.a00 = (0..n).map(|j| rho[j] * omega[j].cos()).collect();
                 m.a01 = (0..n).map(|j| -rho[j] * omega[j].sin()).collect();
                 m.a10 = (0..n).map(|j| rho[j] * omega[j].sin()).collect();
@@ -201,7 +239,7 @@ impl Model {
     pub fn refresh_lif(&mut self) -> Result<(), SnnError> {
         let n = self.cfg.n;
         let probe =
-            KoopmanLayer::lif_hetero(&self.taus_m, &vec![TAU_S; n], 1.0, 1.0, 1.0, Mat::zeros(n, 1), 1)?;
+            KoopmanLayer::lif_hetero(&self.taus_m, &vec![self.tau_s; n], 1.0, 1.0, 1.0, Mat::zeros(n, 1), 1)?;
         match probe.operator() {
             Operator::PerNeuron { blocks, .. } => {
                 self.a00 = (0..n).map(|j| blocks[(0, j)]).collect();
@@ -242,7 +280,7 @@ impl Model {
         let w_in = Mat::from_fn(n, self.d_in, |i, j| self.win[j * n + i]);
         let mut layer = match self.spec {
             Spectrum::LogSpaced | Spectrum::Shared8 => {
-                KoopmanLayer::lif_hetero(&self.taus_m, &vec![TAU_S; n], 1.0, 1.0, 1.0, w_in, 1)?
+                KoopmanLayer::lif_hetero(&self.taus_m, &vec![self.tau_s; n], 1.0, 1.0, 1.0, w_in, 1)?
             }
             Spectrum::Resonator => {
                 let mut blocks = Mat::<f64>::zeros(4, n);
@@ -735,7 +773,7 @@ impl Trainer {
                 }
             } else if m.train_tau {
                 for j in 0..n {
-                    let (_, dm, _) = lif_entry_grads(m.taus_m[j], TAU_S, 1.0, 1.0).expect("tau grads");
+                    let (_, dm, _) = lif_entry_grads(m.taus_m[j], m.tau_s, 1.0, 1.0).expect("tau grads");
                     let mut acc = 0.0;
                     for k in 0..5 {
                         acc += g.ent[k * n + j] * dm[k];
@@ -768,7 +806,7 @@ impl Trainer {
             } else if m.train_tau {
                 self.opt_tau.step(&mut m.ltau, &self.gtau, lr, scale, t);
                 for j in 0..n {
-                    m.ltau[j] = m.ltau[j].clamp(TAU_TRAIN_LO.ln(), TAU_TRAIN_HI.ln());
+                    m.ltau[j] = m.ltau[j].clamp(m.tau_lo.ln(), TAU_TRAIN_HI.ln());
                     m.taus_m[j] = m.ltau[j].exp();
                 }
                 m.refresh_lif().expect("refresh");
@@ -861,11 +899,24 @@ pub fn calibrated(
     calibrated_spec(cfg, Spectrum::LogSpaced, false, calib, skip, target)
 }
 
-/// As [`calibrated`], for any spectrum.
+/// As [`calibrated_spec`], with the default options.
 pub fn calibrated_spec(
+    cfg: ModelCfg,
+    spec: Spectrum,
+    train_tau: bool,
+    calib: &[u8],
+    skip: usize,
+    target: f64,
+) -> Result<(Model, f64), SnnError> {
+    calibrated_opts(cfg, spec, train_tau, &Opts::default(), calib, skip, target)
+}
+
+/// As [`calibrated`], for any spectrum and options.
+pub fn calibrated_opts(
     mut cfg: ModelCfg,
     spec: Spectrum,
     train_tau: bool,
+    opts: &Opts,
     calib: &[u8],
     skip: usize,
     target: f64,
@@ -873,7 +924,7 @@ pub fn calibrated_spec(
     let (mut lo, mut hi) = (0.1f64, 100.0f64);
     for _ in 0..24 {
         cfg.g_in = (lo * hi).sqrt();
-        let m = Model::with_spectrum(cfg, spec, train_tau)?;
+        let m = Model::with_opts(cfg, spec, train_tau, opts)?;
         if mirror_rate(&m, calib, skip) < target {
             lo = cfg.g_in;
         } else {
@@ -881,7 +932,7 @@ pub fn calibrated_spec(
         }
     }
     cfg.g_in = (lo * hi).sqrt();
-    let m = Model::with_spectrum(cfg, spec, train_tau)?;
+    let m = Model::with_opts(cfg, spec, train_tau, opts)?;
     let rate = mirror_rate(&m, calib, skip);
     Ok((m, rate))
 }
@@ -985,6 +1036,54 @@ mod tests {
         assert_eq!(back.omega, m.omega);
     }
 
+    /// Gate G5: the control arms are what they claim.
+    #[test]
+    fn control_arms_are_what_they_claim() {
+        let chars = synth(4000, 9);
+        let cfg = ModelCfg { n: 48, enc: Encoding::OneHot, rho0: 0.5, g_in: 3.0, k: 0, seed: 2 };
+        // Z: arm R with ω = 0; the second state variable stays exactly zero.
+        let z = Model::with_opts(cfg, Spectrum::Resonator, false, &Opts { zero_omega: true, ..Opts::default() }).unwrap();
+        let r = Model::with_spectrum(cfg, Spectrum::Resonator, false).unwrap();
+        for j in 0..48 {
+            let rho = 1.0 - r.c0[j];
+            assert!((z.a00[j] - rho).abs() < 1e-15 && z.a11[j] == z.a00[j]);
+            assert!(z.a01[j] == 0.0 && z.a10[j] == 0.0 && z.c0[j] == r.c0[j] && z.c1[j] == 0.0);
+        }
+        let mut st = StreamState::zeros(48);
+        let (mut drive, mut vpre, mut out) = (vec![0.0; 48], vec![0.0; 48], Vec::new());
+        let mut spikes = 0;
+        for &c in &chars[..2000] {
+            mirror_step(&z, &mut st, c, &mut drive, &mut vpre, &mut out);
+            spikes += out.len();
+            assert!(st.i.iter().all(|&u| u == 0.0));
+        }
+        assert!(spikes > 0);
+        assert!(mirror_matches_crate(&z, &chars).unwrap());
+        // T: a transplanted trained spectrum reproduces the donor's operator.
+        let mut donor = Model::with_spectrum(cfg, Spectrum::Shared8, true).unwrap();
+        Trainer::new(&donor, 4, 32, 2).epoch(&mut donor, &chars, 0.01);
+        let t = Model::with_opts(cfg, Spectrum::Shared8, false, &Opts { taus: Some(donor.taus_m.clone()), ..Opts::default() }).unwrap();
+        assert_eq!((&t.a00, &t.a01, &t.a11, &t.c0, &t.c1), (&donor.a00, &donor.a01, &donor.a11, &donor.c0, &donor.c1));
+        assert!(mirror_matches_crate(&t, &chars).unwrap());
+        // F: every neuron at 0.6.
+        let f = Model::with_opts(cfg, Spectrum::Shared8, false, &Opts { taus: Some(vec![0.6; 48]), ..Opts::default() }).unwrap();
+        assert!(f.taus_m.iter().all(|&x| x == 0.6));
+        assert!(mirror_matches_crate(&f, &chars).unwrap());
+        // E: τ_s = 0.25, clamp 0.3.
+        let eo = Opts { tau_s: 0.25, tau_lo: 0.3, ..Opts::default() };
+        let mut e = Model::with_opts(cfg, Spectrum::Shared8, true, &eo).unwrap();
+        let base = Model::with_spectrum(cfg, Spectrum::Shared8, true).unwrap();
+        assert!(e.tau_s == 0.25 && e.a11 != base.a11);
+        Trainer::new(&e, 4, 32, 2).epoch(&mut e, &chars, 0.05);
+        assert!(e.taus_m.iter().all(|&x| (0.3 * 0.999999..=TAU_TRAIN_HI).contains(&x)));
+        assert!(e.taus_m.iter().any(|&x| x < 7.9));
+        assert!(mirror_matches_crate(&e, &chars).unwrap());
+        let path = std::env::temp_dir().join("kslm-e-test.bin");
+        e.save(path.to_str().unwrap()).unwrap();
+        let back = Model::load_opts(cfg, Spectrum::Shared8, true, &eo, path.to_str().unwrap()).unwrap();
+        assert_eq!((&back.a00, &back.a11), (&e.a00, &e.a11));
+    }
+
     /// The readout, bias and window gradients are exact (no surrogate on
     /// that path): check them against central finite differences.
     #[test]
@@ -1053,7 +1152,11 @@ impl Model {
     /// As [`Model::load`], for any spectrum; with `train_tau` the file also
     /// carries the trained membrane time constants.
     pub fn load_spec(cfg: ModelCfg, spec: Spectrum, train_tau: bool, path: &str) -> std::io::Result<Model> {
-        let mut m = Model::with_spectrum(cfg, spec, train_tau)
+        Self::load_opts(cfg, spec, train_tau, &Opts::default(), path)
+    }
+
+    pub fn load_opts(cfg: ModelCfg, spec: Spectrum, train_tau: bool, opts: &Opts, path: &str) -> std::io::Result<Model> {
+        let mut m = Model::with_opts(cfg, spec, train_tau, opts)
             .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
         let bytes = std::fs::read(path)?;
         let total: usize = m.n_params() + if train_tau { m.taus_m.len() + m.omega.len() } else { 0 };
