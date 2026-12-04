@@ -1,0 +1,2 @@
+BENCH kind=snn-res-tau chars=1799997 seconds=70.7033 chars_per_s=25458 test_bpc=2.0394 mean_spikes=60.19
+throttled=0x0
