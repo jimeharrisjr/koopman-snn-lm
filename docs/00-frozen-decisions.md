@@ -76,4 +76,12 @@ Fixed since the freeze:
   on a Raspberry Pi 5 — in `docs/07-rung3-energy-preregistration.md`. The
   rung 3 measurement is done (`docs/08-rung3-energy-results.md`).
 
+- 2026-12-03: **the operator rungs 5 and 6 inherit is the trained LIF arm
+  (D-τ)**: LIF blocks starting from a shared τ_m of 8 characters, with
+  `log τ_m` trained per neuron. Owner's decision ("carry the trained LIF
+  arm forward"), overruling the registered selection of the trained
+  resonator in `docs/14-rung4-trained-tau-results.md`: the two are tied
+  on quality (0.006 BPC apart on validation, inside seed noise) and the
+  LIF arm is cheaper.
+
 Still open: checkpoint and resume in the crate.

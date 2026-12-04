@@ -1,7 +1,7 @@
 //! Single-threaded inference benchmark for the measured-energy run.
 //! Protocol: docs/07-rung3-energy-preregistration.md.
 //!
-//! usage: infer_bench <snn|snn-res|snn-shared-tau|gru64|gru32> <weights> <hidden or g_in> <text8 path> <passes>
+//! usage: infer_bench <snn|snn-res|snn-shared-tau|snn-res-tau|gru64|gru32> <weights> <hidden or g_in> <text8 path> <passes>
 //!
 //! Each pass steps the model from a zero state through characters
 //! [9,400,000, 10,000,000) and scores the test split [9,500,000, 10,000,000).
@@ -25,13 +25,14 @@ fn main() {
     let mut l = [0.0f64; V];
     let t0;
     match kind {
-        "snn" | "snn-res" | "snn-shared-tau" => {
+        "snn" | "snn-res" | "snn-shared-tau" | "snn-res-tau" => {
             let cfg = ModelCfg {
                 n: 512, enc: Encoding::OneHot, rho0: 0.5, g_in: a[3].parse().unwrap(), k: 0, seed: 0,
             };
             let (spec, tau) = match kind {
                 "snn" => (Spectrum::LogSpaced, false),
                 "snn-res" => (Spectrum::Resonator, false),
+                "snn-res-tau" => (Spectrum::Resonator, true),
                 _ => (Spectrum::Shared8, true),
             };
             let m = Model::load_spec(cfg, spec, tau, wpath).expect("weights");
