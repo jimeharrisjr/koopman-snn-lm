@@ -45,9 +45,9 @@ costs 0.83 of GRU-128 and is 0.024 BPC worse.
   baseline was 3.96 and 3.65 W where every other run saw 3.34–3.50).
   Both were repeated once at the end of their round, as registered, and
   the repeats were valid. Without the rule, GRU-64's mean would have
-  been 27.0 µJ and not 30.8, and the frontier would have moved against
-  the SNN by about 0.02 BPC at the LIF arm's energy. The rule did what
-  it was added for.
+  been 27.0 µJ and not 30.8. That would have moved the frontier at the
+  LIF arm's energy by only about 0.003 BPC, enough here to turn "ahead"
+  into "on".
 - No throttling. Idle power 3.34–3.50 W in valid runs.
 
 ## Predictions, scored
