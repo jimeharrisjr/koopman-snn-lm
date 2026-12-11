@@ -94,4 +94,6 @@ Fixed since the freeze:
   owed to `kdmd-snn` (per-character loss; checkpoint and resume). Rung 5
   itself remains unauthorized.
 
-Still open: checkpoint and resume in the crate.
+Checkpoint and resume, and a per-character loss, landed upstream in
+`kdmd-snn` on 2026-12-10 (commit `040b47a`). This repository still pins
+the earlier revision `e8480f5`; moving the pin is a separate decision.

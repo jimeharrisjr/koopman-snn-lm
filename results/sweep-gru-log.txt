@@ -1,0 +1,55 @@
+[gru h32 lr0.001 s0] epoch 1 train 3.1540 monitor valid 2.8355 | 13 s
+[gru h32 lr0.003 s0] epoch 1 train 2.8481 monitor valid 2.6652 | 13 s
+[gru h32 lr0.001 s0] epoch 2 train 2.7189 monitor valid 2.7192 | 49 s
+[gru h32 lr0.003 s0] epoch 2 train 2.5762 monitor valid 2.6081 | 49 s
+[gru h32 lr0.001 s0] epoch 3 train 2.6390 monitor valid 2.6702 | 85 s
+[gru h32 lr0.003 s0] epoch 3 train 2.5353 monitor valid 2.5834 | 86 s
+[gru h32 lr0.001 s0] epoch 4 train 2.5994 monitor valid 2.6426 | 122 s
+[gru h32 lr0.003 s0] epoch 4 train 2.5143 monitor valid 2.5673 | 123 s
+[gru h32 lr0.001 s0] epoch 5 train 2.5742 monitor valid 2.6235 | 150 s
+[gru h32 lr0.003 s0] epoch 5 train 2.5016 monitor valid 2.5582 | 151 s
+[gru h32 lr0.001 s0] epoch 6 train 2.5618 monitor valid 2.6145 | 172 s
+[gru h32 lr0.003 s0] epoch 6 train 2.4916 monitor valid 2.5449 | 174 s
+[gru h32 lr0.001 s0] epoch 7 train 2.5572 monitor valid 2.6108 | 210 s
+[gru h32 lr0.003 s0] epoch 7 train 2.4885 monitor valid 2.5430 | 211 s
+[gru h32 lr0.001 s0] epoch 8 train 2.5548 monitor valid 2.6084 | 246 s
+[gru h32 lr0.003 s0] epoch 8 train 2.4867 monitor valid 2.5381 | 249 s
+[gru h32 lr0.001 s0] epoch 9 train 2.5536 monitor valid 2.6075 | 283 s
+[gru h32 lr0.003 s0] epoch 9 train 2.4858 monitor valid 2.5376 | 286 s
+[gru h32 lr0.001 s0] epoch 10 train 2.5526 monitor valid 2.6067 | 312 s
+[gru h32 lr0.003 s0] epoch 10 train 2.4851 monitor valid 2.5372 | 313 s
+[gru h32 lr0.001 s0] FINAL valid 2.6067 test 2.5516
+[gru h32 lr0.003 s0] FINAL valid 2.5372 test 2.4957
+[gru h32 lr0.003 s2] epoch 1 train 2.8527 monitor valid 2.6705 | 42 s
+[gru h32 lr0.003 s1] epoch 1 train 2.8422 monitor valid 2.6625 | 42 s
+[gru h32 lr0.003 s1] epoch 2 train 2.5735 monitor valid 2.6048 | 78 s
+[gru h32 lr0.003 s2] epoch 2 train 2.5762 monitor valid 2.6060 | 78 s
+[gru h32 lr0.003 s2] epoch 3 train 2.5306 monitor valid 2.5784 | 97 s
+[gru h32 lr0.003 s1] epoch 3 train 2.5330 monitor valid 2.5828 | 97 s
+[gru h32 lr0.003 s1] epoch 4 train 2.5133 monitor valid 2.5680 | 135 s
+[gru h32 lr0.003 s2] epoch 4 train 2.5099 monitor valid 2.5668 | 135 s
+[gru h32 lr0.003 s1] epoch 5 train 2.4998 monitor valid 2.5569 | 174 s
+[gru h32 lr0.003 s2] epoch 5 train 2.4978 monitor valid 2.5577 | 174 s
+[gru h32 lr0.003 s2] epoch 6 train 2.4877 monitor valid 2.5452 | 212 s
+[gru h32 lr0.003 s1] epoch 6 train 2.4895 monitor valid 2.5453 | 212 s
+[gru h32 lr0.003 s1] epoch 7 train 2.4862 monitor valid 2.5431 | 249 s
+[gru h32 lr0.003 s2] epoch 7 train 2.4846 monitor valid 2.5431 | 249 s
+[gru h32 lr0.003 s1] epoch 8 train 2.4845 monitor valid 2.5386 | 268 s
+[gru h32 lr0.003 s2] epoch 8 train 2.4828 monitor valid 2.5388 | 268 s
+[gru h32 lr0.003 s1] epoch 9 train 2.4835 monitor valid 2.5381 | 309 s
+[gru h32 lr0.003 s2] epoch 9 train 2.4818 monitor valid 2.5383 | 310 s
+[gru h32 lr0.003 s1] epoch 10 train 2.4828 monitor valid 2.5375 | 366 s
+[gru h32 lr0.003 s2] epoch 10 train 2.4811 monitor valid 2.5378 | 367 s
+[gru h32 lr0.003 s1] FINAL valid 2.5375 test 2.4880
+[gru h32 lr0.003 s2] FINAL valid 2.5378 test 2.4858
+[gru h32 lr0.003 s0] epoch 1 train 2.8481 monitor valid 2.6652 | 14 s
+[gru h32 lr0.003 s0] epoch 2 train 2.5762 monitor valid 2.6081 | 42 s
+[gru h32 lr0.003 s0] epoch 3 train 2.5353 monitor valid 2.5834 | 84 s
+[gru h32 lr0.003 s0] epoch 4 train 2.5143 monitor valid 2.5673 | 124 s
+[gru h32 lr0.003 s0] epoch 5 train 2.5016 monitor valid 2.5582 | 156 s
+[gru h32 lr0.003 s0] epoch 6 train 2.4916 monitor valid 2.5449 | 174 s
+[gru h32 lr0.003 s0] epoch 7 train 2.4885 monitor valid 2.5430 | 213 s
+[gru h32 lr0.003 s0] epoch 8 train 2.4867 monitor valid 2.5381 | 252 s
+[gru h32 lr0.003 s0] epoch 9 train 2.4858 monitor valid 2.5376 | 290 s
+[gru h32 lr0.003 s0] epoch 10 train 2.4851 monitor valid 2.5372 | 332 s
+[gru h32 lr0.003 s0] FINAL valid 2.5372 test 2.4957
