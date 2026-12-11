@@ -84,4 +84,14 @@ Fixed since the freeze:
   on quality (0.006 BPC apart on validation, inside seed noise) and the
   LIF arm is cheaper.
 
+- 2026-12-10: **the operator is amended to arm E**: the trained LIF arm
+  with synaptic time constant τ_s = 0.25 and lower clamp 0.3 on τ_m
+  (`docs/18-rung4-controls-results.md`: 2.0324 test BPC against 2.0458,
+  better by the registered rule, and almost no neuron at the clamp).
+  Owner's decision ("let's do your three recommendations before rung 5").
+  The same decision authorizes a size sweep of this arm
+  (`docs/19-size-sweep-preregistration.md`) and the two upstream items
+  owed to `kdmd-snn` (per-character loss; checkpoint and resume). Rung 5
+  itself remains unauthorized.
+
 Still open: checkpoint and resume in the crate.
