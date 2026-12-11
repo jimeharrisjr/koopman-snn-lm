@@ -1,0 +1,47 @@
+{
+  "label": "r3-gru32",
+  "host": "rpi5-red",
+  "command": "cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru64 models/gru-32-s0.bin 32 data/text8-10M 20; vcgencmd get_throttled",
+  "exit_code": 0,
+  "meter": "DB89DF9D-E529-1721-960D-650663AEF559",
+  "started_unix": 1796966624.650366,
+  "duration_s": 61.78980898857117,
+  "idle_before": {
+    "n": 120,
+    "mean_w": 3.6984624999999998,
+    "sd_w": 0.5689513126596013,
+    "min_w": 3.1628,
+    "max_w": 6.3008,
+    "mean_v": 5.130468333333334,
+    "energy_j": 109.90889591482878,
+    "span_s": 29.70011305809021,
+    "max_gap_s": 0.39000964164733887
+  },
+  "load": {
+    "n": 247,
+    "mean_w": 5.209885020242915,
+    "sd_w": 0.22398184240474467,
+    "min_w": 3.246,
+    "max_w": 6.4672,
+    "mean_v": 5.133063562753037,
+    "energy_j": 320.6549838346124,
+    "span_s": 61.50019598007202,
+    "max_gap_s": 0.3603379726409912
+  },
+  "idle_after": {
+    "n": 100,
+    "mean_w": 3.573717,
+    "sd_w": 0.2746631078448651,
+    "min_w": 3.1975,
+    "max_w": 4.6934,
+    "mean_v": 5.129365,
+    "energy_j": 88.46394872189761,
+    "span_s": 24.780224800109863,
+    "max_gap_s": 0.3300790786743164
+  },
+  "gross_energy_j": 321.91780025322794,
+  "net_energy_j": 93.39050882683456,
+  "net_power_w": 1.511422520242915,
+  "problems": [],
+  "valid": true
+}
