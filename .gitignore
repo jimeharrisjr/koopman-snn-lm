@@ -3,3 +3,4 @@
 .DS_Store
 __pycache__/
 /models/rung4/
+/models/sweep/

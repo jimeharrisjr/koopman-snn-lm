@@ -5,6 +5,7 @@ Appends one line to results/rung3-gru.tsv:
 hidden, lr0, seed, params, valid BPC, test BPC, test SE, per-epoch monitor curve.
 """
 import math
+import os
 import sys
 import time
 
@@ -91,6 +92,6 @@ for e in range(EPOCHS):
 
 (valid, _), (test, se) = evaluate(0, [(TRAIN_END, VALID_END), (VALID_END, SUBSET)])
 print(f"[gru h{hidden} lr{lr0} s{seed}] FINAL valid {valid:.4f} test {test:.4f}", file=sys.stderr, flush=True)
-with open("results/rung3-gru.tsv", "a") as f:
+with open(os.environ.get("GRU_TSV", "results/rung3-gru.tsv"), "a") as f:
     f.write("\t".join(map(str, [hidden, lr0, seed, params, valid, test, se,
                                  ",".join(f"{c:.4f}" for c in curve)])) + "\n")
