@@ -77,10 +77,13 @@ pub struct Opts {
     pub taus: Option<Vec<f64>>,
     /// Resonator with every angle zero: a leaky integrator, no rotation.
     pub zero_omega: bool,
+    /// Rung 5: a trained membrane time constant per character and neuron
+    /// (LIF spectra with `train_tau`).
+    pub token_tau: bool,
 }
 impl Default for Opts {
     fn default() -> Self {
-        Opts { tau_s: TAU_S, tau_lo: TAU_TRAIN_LO, taus: None, zero_omega: false }
+        Opts { tau_s: TAU_S, tau_lo: TAU_TRAIN_LO, taus: None, zero_omega: false, token_tau: false }
     }
 }
 
@@ -121,6 +124,17 @@ pub struct Model {
     /// Legendre blocks, row-major: leg[(g·D + p)·D + q].
     pub leg: Vec<f64>,
     pub theta: f64,
+    /// Rung 5, token-dependent decay: `log τ_m` per character and neuron,
+    /// ltok[u·n + j]; empty unless enabled. The block entries per character
+    /// follow in the same layout (a10 is zero for LIF).
+    pub ltok: Vec<f64>,
+    /// The time constants themselves, exp(ltok), kept as arm E keeps `taus_m`.
+    pub ttok: Vec<f64>,
+    pub ta00: Vec<f64>,
+    pub ta01: Vec<f64>,
+    pub ta11: Vec<f64>,
+    pub tc0: Vec<f64>,
+    pub tc1: Vec<f64>,
 }
 
 fn taus_for(spec: Spectrum, n: usize) -> Vec<f64> {
@@ -183,6 +197,13 @@ impl Model {
             tau_lo: opts.tau_lo,
             leg: Vec::new(),
             theta: 1.0,
+            ltok: Vec::new(),
+            ttok: Vec::new(),
+            ta00: Vec::new(),
+            ta01: Vec::new(),
+            ta11: Vec::new(),
+            tc0: Vec::new(),
+            tc1: Vec::new(),
         };
         match spec {
             Spectrum::LogSpaced | Spectrum::Shared8 => {
@@ -231,7 +252,67 @@ impl Model {
             }
         }
         m.win = win;
+        if opts.token_tau {
+            assert!(train_tau && spec.is_lif(), "token-dependent decay needs a trained LIF spectrum");
+            m.ltok = (0..V).flat_map(|_| m.ltau.clone()).collect();
+            m.ttok = (0..V).flat_map(|_| m.taus_m.clone()).collect();
+            m.refresh_tok()?;
+        }
         Ok(m)
+    }
+
+    /// Block entries `(a00, a01, a11, c0, c1)` in force when `ch` is read.
+    #[inline]
+    pub fn entries(&self, ch: u8) -> (&[f64], &[f64], &[f64], &[f64], &[f64]) {
+        if self.ltok.is_empty() {
+            (&self.a00, &self.a01, &self.a11, &self.c0, &self.c1)
+        } else {
+            let n = self.cfg.n;
+            let r = ch as usize * n..(ch as usize + 1) * n;
+            (&self.ta00[r.clone()], &self.ta01[r.clone()], &self.ta11[r.clone()], &self.tc0[r.clone()], &self.tc1[r])
+        }
+    }
+
+    /// Token-dependent decay enabled (rung 5).
+    pub fn tok(&self) -> bool {
+        !self.ltok.is_empty()
+    }
+
+    /// Membrane time constants used when character `u` is read.
+    pub fn taus_for_token(&self, u: usize) -> Vec<f64> {
+        let n = self.cfg.n;
+        self.ttok[u * n..(u + 1) * n].to_vec()
+    }
+
+    /// Rebuild the per-character LIF propagator entries from `ltok` through
+    /// the crate's closed-form construction, one probe layer per character.
+    pub fn refresh_tok(&mut self) -> Result<(), SnnError> {
+        let n = self.cfg.n;
+        for v in [&mut self.ta00, &mut self.ta01, &mut self.ta11, &mut self.tc0, &mut self.tc1] {
+            v.resize(V * n, 0.0);
+        }
+        for u in 0..V {
+            let taus = self.taus_for_token(u);
+            let probe = KoopmanLayer::lif_hetero(&taus, &vec![self.tau_s; n], 1.0, 1.0, 1.0, Mat::zeros(n, 1), 1)?;
+            match probe.operator() {
+                Operator::PerNeuron { blocks, .. } => {
+                    for j in 0..n {
+                        self.ta00[u * n + j] = blocks[(0, j)];
+                        self.ta01[u * n + j] = blocks[(1, j)];
+                        assert!(blocks[(2, j)] == 0.0);
+                        self.ta11[u * n + j] = blocks[(3, j)];
+                    }
+                }
+                _ => unreachable!("lif_hetero builds a PerNeuron operator"),
+            }
+            for j in 0..n {
+                self.tc0[u * n + j] = probe.coupling(0, j);
+                self.tc1[u * n + j] = probe.coupling(1, j);
+            }
+            assert_eq!(probe.jumps(), &[-probe.theta(), 0.0]);
+            assert!(probe.theta() == self.theta);
+        }
+        Ok(())
     }
 
     /// Rebuild the LIF propagator entries from `taus_m` through the crate's
@@ -415,15 +496,16 @@ pub fn mirror_step(
             st.v[j] = y;
         }
     } else {
+        let (a00, a01, a11, c0, c1) = m.entries(ch);
         for j in 0..n {
             let mut y0 = 0.0;
-            y0 += m.a00[j] * st.v[j];
-            y0 += m.a01[j] * st.i[j];
-            y0 += m.c0[j] * drive[j];
+            y0 += a00[j] * st.v[j];
+            y0 += a01[j] * st.i[j];
+            y0 += c0[j] * drive[j];
             let mut y1 = 0.0;
             y1 += m.a10[j] * st.v[j];
-            y1 += m.a11[j] * st.i[j];
-            y1 += m.c1[j] * drive[j];
+            y1 += a11[j] * st.i[j];
+            y1 += c1[j] * drive[j];
             vpre[j] = y0;
             if y0 >= m.theta {
                 y0 += -m.theta;
@@ -459,7 +541,7 @@ impl Grads {
             r: vec![0.0; m.r.len()],
             b: vec![0.0; V],
             ww: vec![0.0; m.ww.len()],
-            ent: vec![0.0; if m.train_tau { 6 * m.cfg.n } else { 0 }],
+            ent: vec![0.0; if m.tok() { 6 * m.cfg.n * V } else if m.train_tau { 6 * m.cfg.n } else { 0 }],
             bits: 0.0,
             spikes: 0,
         }
@@ -602,21 +684,25 @@ fn window_pass(
                 }
             }
         } else {
+            let (a00, a01, a11, c0, c1) = m.entries(chars[pos + t]);
+            // Entry gradients are kept per character when the decay is
+            // token-dependent.
+            let eo = if m.tok() { chars[pos + t] as usize * 6 * n } else { 0 };
             for j in 0..n {
                 let d = 1.0 + SURROGATE_BETA * (vp[j] - m.theta).abs();
                 let dy_v = sc.lam_v[j] + sc.gs[j] / (d * d);
                 let dy_i = sc.lam_i[j];
-                sc.dldd[j] = m.c0[j] * dy_v + m.c1[j] * dy_i;
-                sc.lam_v[j] = m.a00[j] * dy_v + m.a10[j] * dy_i;
-                sc.lam_i[j] = m.a01[j] * dy_v + m.a11[j] * dy_i;
+                sc.dldd[j] = c0[j] * dy_v + c1[j] * dy_i;
+                sc.lam_v[j] = a00[j] * dy_v + m.a10[j] * dy_i;
+                sc.lam_i[j] = a01[j] * dy_v + a11[j] * dy_i;
                 if m.train_tau {
                     let (pv, pi, dr) = (sc.pv[t * n + j], sc.pi[t * n + j], sc.drv[t * n + j]);
-                    g.ent[j] += dy_v * pv; // α
-                    g.ent[n + j] += dy_i * pi; // β
-                    g.ent[2 * n + j] += dy_v * pi; // γ
-                    g.ent[3 * n + j] += dy_v * dr; // δ
-                    g.ent[4 * n + j] += dy_i * dr; // 1 − β
-                    g.ent[5 * n + j] += dy_i * pv; // a10
+                    g.ent[eo + j] += dy_v * pv; // α
+                    g.ent[eo + n + j] += dy_i * pi; // β
+                    g.ent[eo + 2 * n + j] += dy_v * pi; // γ
+                    g.ent[eo + 3 * n + j] += dy_v * dr; // δ
+                    g.ent[eo + 4 * n + j] += dy_i * dr; // 1 − β
+                    g.ent[eo + 5 * n + j] += dy_i * pv; // a10
                 }
             }
         }
@@ -634,6 +720,35 @@ fn window_pass(
                     col[i] += sc.dldd[i];
                 }
             }
+        }
+    }
+}
+
+/// d loss / d log τ_m for a trained LIF spectrum:
+/// τ_m · Σ_k (d loss / d entry_k)(d entry_k / d τ_m), per neuron, or per
+/// character and neuron when the decay is token-dependent.
+pub fn lif_tau_grads(m: &Model, g: &Grads, out: &mut [f64]) {
+    let n = m.cfg.n;
+    if m.tok() {
+        for u in 0..V {
+            for j in 0..n {
+                let tau = m.ttok[u * n + j];
+                let (_, dm, _) = lif_entry_grads(tau, m.tau_s, 1.0, 1.0).expect("tau grads");
+                let mut acc = 0.0;
+                for k in 0..5 {
+                    acc += g.ent[u * 6 * n + k * n + j] * dm[k];
+                }
+                out[u * n + j] = tau * acc;
+            }
+        }
+    } else {
+        for j in 0..n {
+            let (_, dm, _) = lif_entry_grads(m.taus_m[j], m.tau_s, 1.0, 1.0).expect("tau grads");
+            let mut acc = 0.0;
+            for k in 0..5 {
+                acc += g.ent[k * n + j] * dm[k];
+            }
+            out[j] = m.taus_m[j] * acc;
         }
     }
 }
@@ -707,9 +822,9 @@ impl Trainer {
                 Adam64::new(V),
                 Adam64::new(m.ww.len()),
             ],
-            opt_tau: Adam64::new(if m.train_tau { n } else { 0 }),
+            opt_tau: Adam64::new(if m.tok() { n * V } else if m.train_tau { n } else { 0 }),
             opt_om: Adam64::new(if m.train_tau && m.spec == Spectrum::Resonator { n } else { 0 }),
-            gtau: vec![0.0; if !m.train_tau { 0 } else if m.spec == Spectrum::Resonator { 2 * n } else { n }],
+            gtau: vec![0.0; if !m.train_tau { 0 } else if m.tok() { n * V } else if m.spec == Spectrum::Resonator { 2 * n } else { n }],
             step: 0,
         }
     }
@@ -772,14 +887,7 @@ impl Trainer {
                     self.gtau[n + j] = aw;
                 }
             } else if m.train_tau {
-                for j in 0..n {
-                    let (_, dm, _) = lif_entry_grads(m.taus_m[j], m.tau_s, 1.0, 1.0).expect("tau grads");
-                    let mut acc = 0.0;
-                    for k in 0..5 {
-                        acc += g.ent[k * n + j] * dm[k];
-                    }
-                    self.gtau[j] = m.taus_m[j] * acc;
-                }
+                lif_tau_grads(m, g, &mut self.gtau);
             }
             let norm = [&g.win, &g.wrec, &g.r, &g.b, &g.ww, &self.gtau]
                 .iter()
@@ -794,7 +902,14 @@ impl Trainer {
             self.opt[2].step(&mut m.r, &g.r, lr, scale, t);
             self.opt[3].step(&mut m.b, &g.b, lr, scale, t);
             self.opt[4].step(&mut m.ww, &g.ww, lr, scale, t);
-            if m.train_tau && res {
+            if m.tok() {
+                self.opt_tau.step(&mut m.ltok, &self.gtau, lr, scale, t);
+                for (x, t) in m.ltok.iter_mut().zip(m.ttok.iter_mut()) {
+                    *x = x.clamp(m.tau_lo.ln(), TAU_TRAIN_HI.ln());
+                    *t = x.exp();
+                }
+                m.refresh_tok().expect("refresh");
+            } else if m.train_tau && res {
                 self.opt_tau.step(&mut m.ltau, &self.gtau[..n], lr, scale, t);
                 self.opt_om.step(&mut m.omega, &self.gtau[n..], lr, scale, t);
                 for j in 0..n {
@@ -874,6 +989,79 @@ pub fn eval_crate(
 }
 
 /// Mean spike rate of the mirror over `chars` from a zero state.
+/// `eval_crate` with the mirror doing the stepping. The only way to score a
+/// token-dependent operator, which the crate's fixed-operator network
+/// cannot step.
+pub fn eval_mirror(m: &Model, chars: &[u8], start: usize, ranges: &[std::ops::Range<usize>]) -> Vec<Score> {
+    let n = m.cfg.n;
+    let mut st = StreamState::zeros(n);
+    let (mut drive, mut vpre, mut out) = (vec![0.0; n], vec![0.0; n], Vec::new());
+    let end = ranges.iter().map(|r| r.end).max().unwrap_or(start);
+    let mut sums = vec![(0.0f64, 0.0f64, 0u64, 0u64); ranges.len()];
+    for t in start..end - 1 {
+        mirror_step(m, &mut st, chars[t], &mut drive, &mut vpre, &mut out);
+        let target = t + 1;
+        for (k, r) in ranges.iter().enumerate() {
+            if r.contains(&target) {
+                let mut l = [0.0; V];
+                m.logits(&out, chars, t, &mut l);
+                let bits = softmax_bits64(&mut l, chars[target] as usize);
+                let s = &mut sums[k];
+                s.0 += bits;
+                s.1 += bits * bits;
+                s.2 += 1;
+                s.3 += out.len() as u64;
+            }
+        }
+    }
+    sums.iter()
+        .map(|&(s, ss, cnt, sp)| {
+            let nn = cnt as f64;
+            let mean = s / nn;
+            Score {
+                bpc: mean,
+                se: ((ss / nn - mean * mean).max(0.0) / nn).sqrt(),
+                rate: sp as f64 / (nn * m.cfg.n as f64),
+            }
+        })
+        .collect()
+}
+
+/// Gate G2b of rung 5. On a sequence that repeats character `u`, a
+/// token-dependent model has a fixed operator; build that operator as a
+/// crate network and compare spikes. Returns (identical, any spike).
+pub fn token_matches_crate(m: &Model, u: u8, steps: usize) -> Result<(bool, bool), SnnError> {
+    assert!(m.tok());
+    let opts = Opts {
+        tau_s: m.tau_s,
+        tau_lo: m.tau_lo,
+        taus: Some(m.taus_for_token(u as usize)),
+        zero_omega: false,
+        token_tau: false,
+    };
+    let mut fixed = Model::with_opts(m.cfg, m.spec, false, &opts)?;
+    fixed.win = m.win.clone();
+    fixed.wrec = m.wrec.clone();
+    let mut net = fixed.to_network()?;
+    let n = m.cfg.n;
+    let mut st = StreamState::zeros(n);
+    let (mut drive, mut vpre, mut out) = (vec![0.0; n], vec![0.0; n], Vec::new());
+    let mut input = SpikeVec::new(m.d_in);
+    let mut any = false;
+    for _ in 0..steps {
+        mirror_step(m, &mut st, u, &mut drive, &mut vpre, &mut out);
+        input.clear();
+        for &j in &m.codes[u as usize] {
+            input.push(j);
+        }
+        if net.step(&input)?.active() != out.as_slice() {
+            return Ok((false, any));
+        }
+        any |= !out.is_empty();
+    }
+    Ok((true, any))
+}
+
 pub fn mirror_rate(m: &Model, chars: &[u8], skip: usize) -> f64 {
     let n = m.cfg.n;
     let mut st = StreamState::zeros(n);
@@ -1087,6 +1275,66 @@ mod tests {
     /// The readout, bias and window gradients are exact (no surrogate on
     /// that path): check them against central finite differences.
     #[test]
+    fn token_decay_reduces_to_arm_e_and_passes_its_gates() {
+        let chars = synth(4000, 9);
+        let cfg = ModelCfg { n: 48, enc: Encoding::OneHot, rho0: 0.5, g_in: 3.0, k: 0, seed: 2 };
+        let eo = Opts { tau_s: 0.25, tau_lo: 0.3, ..Opts::default() };
+        let ao = Opts { token_tau: true, ..eo.clone() };
+        let mut e = Model::with_opts(cfg, Spectrum::Shared8, true, &eo).unwrap();
+        let mut a = Model::with_opts(cfg, Spectrum::Shared8, true, &ao).unwrap();
+        assert!(a.tok() && !e.tok() && a.win == e.win && a.wrec == e.wrec);
+        assert!(a.ta00[..48] == e.a00[..] && a.tc0[48..96] == e.c0[..] && a.ta11[26 * 48..] == e.a11[..]);
+        // G2c: untrained, through the token-dependent path, same spikes as the crate.
+        assert!(mirror_matches_crate(&a, &chars).unwrap());
+        // G2a: the mirror scores arm E as the crate does.
+        let mut rng = Rng::new(4);
+        for x in e.r.iter_mut() {
+            *x = 0.3 * rng.normal();
+        }
+        a.r = e.r.clone();
+        let (c, mi) = (eval_crate(&e, &chars, 0, &[100..4000]).unwrap()[0], eval_mirror(&e, &chars, 0, &[100..4000])[0]);
+        assert!((c.bpc - mi.bpc).abs() < 1e-12 && c.rate == mi.rate);
+        // G3: with tied time constants the per-character gradients sum to arm E's.
+        let (pos, t_len) = (5, 64);
+        let grads = |m: &Model| {
+            let mut tr = Trainer::new(m, 1, t_len, 1);
+            let mut g = Grads::zeros(m);
+            let mut st = StreamState::zeros(48);
+            window_pass(m, &chars, pos, t_len, &mut st, &mut g, &mut tr.scratch[0], t_len as f64);
+            let mut out = vec![0.0; if m.tok() { 48 * V } else { 48 }];
+            lif_tau_grads(m, &g, &mut out);
+            (g, out)
+        };
+        let ((ge, te), (ga, ta)) = (grads(&e), grads(&a));
+        assert_eq!((&ge.win, &ge.wrec, &ge.r), (&ga.win, &ga.wrec, &ga.r));
+        assert!(te.iter().any(|x| x.abs() > 1e-6));
+        for j in 0..48 {
+            let sum: f64 = (0..V).map(|u| ta[u * 48 + j]).sum();
+            assert!((sum - te[j]).abs() < 1e-9, "neuron {j}: {sum} vs {}", te[j]);
+        }
+        // Training separates the characters; every character still matches the crate.
+        Trainer::new(&a, 4, 32, 2).epoch(&mut a, &chars, 0.05);
+        let (t0, t1) = (a.taus_for_token(0), a.taus_for_token(1));
+        assert!(t0.iter().zip(&t1).any(|(x, y)| (x - y).abs() > 1e-6));
+        assert!(a.ttok.iter().all(|t| (0.3 * 0.999999..=TAU_TRAIN_HI).contains(t)));
+        assert_eq!((&a.ta00[..48], &a.tc0[..48]).0.len(), 48);
+        let mut spiked = 0;
+        for u in 0..V as u8 {
+            let (same, any) = token_matches_crate(&a, u, 2000).unwrap();
+            assert!(same, "character {u}");
+            spiked += any as usize;
+        }
+        assert!(spiked > 0);
+        let path = std::env::temp_dir().join("kslm-a-test.bin");
+        a.save(path.to_str().unwrap()).unwrap();
+        let back = Model::load_opts(cfg, Spectrum::Shared8, true, &ao, path.to_str().unwrap()).unwrap();
+        assert_eq!((&back.ta00, &back.tc0, &back.r), (&a.ta00, &a.tc0, &a.r));
+        // Arm E is untouched by the token path: one epoch gives one τ per neuron.
+        Trainer::new(&e, 4, 32, 2).epoch(&mut e, &chars, 0.05);
+        assert!(mirror_matches_crate(&e, &chars).unwrap());
+    }
+
+    #[test]
     fn smooth_gradients_match_finite_differences() {
         let chars = synth(200, 3);
         let cfg = ModelCfg { n: 24, enc: Encoding::OneHot, rho0: 1.0, g_in: 3.0, k: 3, seed: 5 };
@@ -1142,6 +1390,7 @@ impl Model {
             put(&mut out, &self.taus_m);
             put(&mut out, &self.omega);
         }
+        put(&mut out, &self.ttok);
         std::fs::write(path, out)
     }
 
@@ -1159,7 +1408,7 @@ impl Model {
         let mut m = Model::with_opts(cfg, spec, train_tau, opts)
             .map_err(|e| std::io::Error::other(format!("{e:?}")))?;
         let bytes = std::fs::read(path)?;
-        let total: usize = m.n_params() + if train_tau { m.taus_m.len() + m.omega.len() } else { 0 };
+        let total: usize = m.n_params() + if train_tau { m.taus_m.len() + m.omega.len() } else { 0 } + m.ltok.len();
         if bytes.len() != total * 8 {
             return Err(std::io::Error::other(format!(
                 "{path}: {} bytes, expected {}", bytes.len(), total * 8
@@ -1184,6 +1433,13 @@ impl Model {
             } else {
                 m.refresh_lif().map_err(|e| std::io::Error::other(format!("{e:?}")))?;
             }
+        }
+        if m.tok() {
+            for (x, t) in m.ltok.iter_mut().zip(m.ttok.iter_mut()) {
+                *t = it.next().unwrap();
+                *x = t.ln();
+            }
+            m.refresh_tok().map_err(|e| std::io::Error::other(format!("{e:?}")))?;
         }
         Ok(m)
     }
