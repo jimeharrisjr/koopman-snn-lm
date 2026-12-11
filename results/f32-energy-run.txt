@@ -1,0 +1,337 @@
+calibration snn-E128-f32: one pass 1.6412 s, test BPC 2.3578 -> 37 passes
+calibration snn-E256-f32: one pass 3.1326 s, test BPC 2.1722 -> 20 passes
+calibration snn-E512-f32: one pass 6.4631 s, test BPC 2.0331 -> 10 passes
+calibration snn-E1024-f32: one pass 16.4241 s, test BPC 1.9677 -> 4 passes
+calibration gru32-f32: one pass 1.7547 s, test BPC 2.4957 -> 35 passes
+calibration gru64-f32: one pass 3.6538 s, test BPC 2.2386 -> 17 passes
+calibration gru128-f32: one pass 9.5109 s, test BPC 2.0215 -> 7 passes
+calibration gru292-f32: one pass 35.7774 s, test BPC 1.8500 -> 2 passes
+calibration snn-E128-f64: one pass 2.1029 s, test BPC 2.3578 -> 29 passes
+calibration snn-E256-f64: one pass 4.6749 s, test BPC 2.1723 -> 13 passes
+calibration snn-E512-f64: one pass 10.5395 s, test BPC 2.0332 -> 6 passes
+calibration snn-E1024-f64: one pass 29.7673 s, test BPC 1.9682 -> 3 passes
+calibration gru32-f64: one pass 2.5960 s, test BPC 2.4957 -> 24 passes
+calibration gru64-f64: one pass 6.1283 s, test BPC 2.2386 -> 10 passes
+calibration gru128-f64: one pass 17.3101 s, test BPC 2.0215 -> 4 passes
+calibration gru292-f64: one pass 66.9997 s, test BPC 1.8500 -> 1 passes
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f32 models/sweep/E128-s0.bin 128 data/text8-10M 37; vcgencmd get_throttled
+BENCH kind=snn-e-f32 chars=22199963 seconds=58.2403 chars_per_s=381179 test_bpc=2.3578 mean_spikes=31.58
+throttled=0x0
+[fnb58] command exit 0 after 58.38 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E128-f32  (VALID)
+  idle before : 3.425 W (sd 0.170, n=120)
+  under load  : 5.484 W (sd 0.212, n=233, peak 6.73) for 58.38 s
+  idle after  : 3.563 W
+  gross energy: 320.13 J   net of idle: 120.18 J (2.059 W x 58.38 s)
+  files: results/f32-energy/r1-snn-E128-f32.json  results/f32-energy/r1-snn-E128-f32.csv  results/f32-energy/r1-snn-E128-f32.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f32 models/sweep/E256-s0.bin 256 data/text8-10M 20; vcgencmd get_throttled
+BENCH kind=snn-e-f32 chars=11999980 seconds=62.5405 chars_per_s=191875 test_bpc=2.1722 mean_spikes=42.85
+throttled=0x0
+[fnb58] command exit 0 after 62.70 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E256-f32  (VALID)
+  idle before : 3.310 W (sd 0.202, n=120)
+  under load  : 5.670 W (sd 0.276, n=251, peak 7.16) for 62.70 s
+  idle after  : 3.431 W
+  gross energy: 355.54 J   net of idle: 147.99 J (2.360 W x 62.70 s)
+  files: results/f32-energy/r1-snn-E256-f32.json  results/f32-energy/r1-snn-E256-f32.csv  results/f32-energy/r1-snn-E256-f32.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f32 models/rung4/E-s0.bin 512 data/text8-10M 10; vcgencmd get_throttled
+BENCH kind=snn-e-f32 chars=5999990 seconds=64.3722 chars_per_s=93208 test_bpc=2.0331 mean_spikes=46.92
+throttled=0x0
+[fnb58] command exit 0 after 64.64 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E512-f32  (VALID)
+  idle before : 3.277 W (sd 0.133, n=120)
+  under load  : 6.137 W (sd 0.304, n=258, peak 7.54) for 64.64 s
+  idle after  : 3.440 W
+  gross energy: 396.70 J   net of idle: 184.86 J (2.860 W x 64.64 s)
+  files: results/f32-energy/r1-snn-E512-f32.json  results/f32-energy/r1-snn-E512-f32.csv  results/f32-energy/r1-snn-E512-f32.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f32 models/sweep/E1024-s0.bin 1024 data/text8-10M 4; vcgencmd get_throttled
+BENCH kind=snn-e-f32 chars=2399996 seconds=66.2076 chars_per_s=36250 test_bpc=1.9677 mean_spikes=50.87
+throttled=0x0
+[fnb58] command exit 0 after 66.57 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E1024-f32  (VALID)
+  idle before : 3.443 W (sd 0.242, n=120)
+  under load  : 6.202 W (sd 0.283, n=266, peak 7.59) for 66.57 s
+  idle after  : 3.512 W
+  gross energy: 412.85 J   net of idle: 183.64 J (2.759 W x 66.57 s)
+  files: results/f32-energy/r1-snn-E1024-f32.json  results/f32-energy/r1-snn-E1024-f32.csv  results/f32-energy/r1-snn-E1024-f32.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f32 models/gru-32-s0.bin 32 data/text8-10M 35; vcgencmd get_throttled
+BENCH kind=gru-f32 chars=20999965 seconds=61.4860 chars_per_s=341540 test_bpc=2.4957 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 61.62 s; cooldown 30 s ...
+Exception in callback PeripheralDelegate.did_update_value_for_characteristic()
+handle: <_ThreadSafeHandle PeripheralDelegate.did_update_value_for_characteristic()>
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/events.py", line 94, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jimharris/.cache/claude-fnb58/venv/lib/python3.14/site-packages/bleak/backends/corebluetooth/PeripheralDelegate.py", line 609, in did_update_value_for_characteristic
+    notify_callback(bytearray(value))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jimharris/.claude/skills/fnb58-power/scripts/fnb58.py", line 104, in on
+    self.sink.write(f"{now:.3f},{v:.4f},{a:.4f},{w:.4f}\n")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+
+[fnb58] r1-gru32-f32  (VALID)
+  idle before : 3.387 W (sd 0.239, n=120)
+  under load  : 5.182 W (sd 0.200, n=246, peak 6.29) for 61.62 s
+  idle after  : 3.444 W
+  gross energy: 319.31 J   net of idle: 110.62 J (1.795 W x 61.62 s)
+  files: results/f32-energy/r1-gru32-f32.json  results/f32-energy/r1-gru32-f32.csv  results/f32-energy/r1-gru32-f32.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f32 models/gru-64-s0.bin 64 data/text8-10M 17; vcgencmd get_throttled
+BENCH kind=gru-f32 chars=10199983 seconds=61.7471 chars_per_s=165190 test_bpc=2.2386 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 62.06 s; cooldown 30 s ...
+
+[fnb58] r1-gru64-f32  (VALID)
+  idle before : 3.312 W (sd 0.175, n=120)
+  under load  : 5.456 W (sd 0.254, n=248, peak 6.72) for 62.06 s
+  idle after  : 3.414 W
+  gross energy: 338.57 J   net of idle: 133.04 J (2.144 W x 62.06 s)
+  files: results/f32-energy/r1-gru64-f32.json  results/f32-energy/r1-gru64-f32.csv  results/f32-energy/r1-gru64-f32.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f32 models/gru-128-s0.bin 128 data/text8-10M 7; vcgencmd get_throttled
+BENCH kind=gru-f32 chars=4199993 seconds=66.4819 chars_per_s=63175 test_bpc=2.0215 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 66.74 s; cooldown 30 s ...
+
+[fnb58] r1-gru128-f32  (VALID)
+  idle before : 3.293 W (sd 0.160, n=120)
+  under load  : 5.679 W (sd 0.266, n=267, peak 6.84) for 66.74 s
+  idle after  : 3.380 W
+  gross energy: 378.97 J   net of idle: 159.21 J (2.386 W x 66.74 s)
+  files: results/f32-energy/r1-gru128-f32.json  results/f32-energy/r1-gru128-f32.csv  results/f32-energy/r1-gru128-f32.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f32 models/gru-292-s0.bin 292 data/text8-10M 2; vcgencmd get_throttled
+BENCH kind=gru-f32 chars=1199998 seconds=71.6783 chars_per_s=16741 test_bpc=1.8500 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 71.89 s; cooldown 30 s ...
+
+[fnb58] r1-gru292-f32  (VALID)
+  idle before : 3.324 W (sd 0.196, n=120)
+  under load  : 6.621 W (sd 0.316, n=287, peak 7.97) for 71.89 s
+  idle after  : 3.498 W
+  gross energy: 475.97 J   net of idle: 236.97 J (3.296 W x 71.89 s)
+  files: results/f32-energy/r1-gru292-f32.json  results/f32-energy/r1-gru292-f32.csv  results/f32-energy/r1-gru292-f32.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f64 models/sweep/E128-s0.bin 128 data/text8-10M 29; vcgencmd get_throttled
+BENCH kind=snn-e-f64 chars=17399971 seconds=60.1869 chars_per_s=289099 test_bpc=2.3578 mean_spikes=31.58
+throttled=0x0
+[fnb58] command exit 0 after 60.46 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E128-f64  (VALID)
+  idle before : 3.380 W (sd 0.225, n=120)
+  under load  : 5.719 W (sd 0.251, n=241, peak 7.16) for 60.46 s
+  idle after  : 3.498 W
+  gross energy: 345.82 J   net of idle: 141.44 J (2.339 W x 60.46 s)
+  files: results/f32-energy/r1-snn-E128-f64.json  results/f32-energy/r1-snn-E128-f64.csv  results/f32-energy/r1-snn-E128-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f64 models/sweep/E256-s0.bin 256 data/text8-10M 13; vcgencmd get_throttled
+BENCH kind=snn-e-f64 chars=7799987 seconds=70.5299 chars_per_s=110591 test_bpc=2.1723 mean_spikes=42.85
+throttled=0x0
+[fnb58] command exit 0 after 70.66 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E256-f64  (VALID)
+  idle before : 3.403 W (sd 0.224, n=120)
+  under load  : 5.950 W (sd 0.229, n=283, peak 7.50) for 70.66 s
+  idle after  : 3.535 W
+  gross energy: 420.38 J   net of idle: 179.95 J (2.547 W x 70.66 s)
+  files: results/f32-energy/r1-snn-E256-f64.json  results/f32-energy/r1-snn-E256-f64.csv  results/f32-energy/r1-snn-E256-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f64 models/rung4/E-s0.bin 512 data/text8-10M 6; vcgencmd get_throttled
+BENCH kind=snn-e-f64 chars=3599994 seconds=79.5450 chars_per_s=45257 test_bpc=2.0332 mean_spikes=46.92
+throttled=0x0
+[fnb58] command exit 0 after 79.72 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E512-f64  (CHECK: idle power before (4.23 W) and after (3.52 W) differ by more than 15%: the baseline is not stable)
+  idle before : 4.228 W (sd 0.732, n=120)
+  under load  : 6.353 W (sd 0.352, n=319, peak 8.08) for 79.72 s
+  idle after  : 3.520 W
+  gross energy: 506.44 J   net of idle: 169.40 J (2.125 W x 79.72 s)
+  files: results/f32-energy/r1-snn-E512-f64.json  results/f32-energy/r1-snn-E512-f64.csv  results/f32-energy/r1-snn-E512-f64.log
+INVALID r1-snn-E512-f64: ['idle power before (4.23 W) and after (3.52 W) differ by more than 15%: the baseline is not stable', 'idle-before sd 0.73 W']
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f64 models/sweep/E1024-s0.bin 1024 data/text8-10M 3; vcgencmd get_throttled
+BENCH kind=snn-e-f64 chars=1799997 seconds=88.9893 chars_per_s=20227 test_bpc=1.9682 mean_spikes=50.87
+throttled=0x0
+[fnb58] command exit 0 after 89.16 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E1024-f64  (VALID)
+  idle before : 3.347 W (sd 0.195, n=120)
+  under load  : 6.458 W (sd 0.237, n=356, peak 7.64) for 89.16 s
+  idle after  : 3.425 W
+  gross energy: 575.83 J   net of idle: 277.45 J (3.112 W x 89.16 s)
+  files: results/f32-energy/r1-snn-E1024-f64.json  results/f32-energy/r1-snn-E1024-f64.csv  results/f32-energy/r1-snn-E1024-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f64 models/gru-32-s0.bin 32 data/text8-10M 24; vcgencmd get_throttled
+BENCH kind=gru-f64 chars=14399976 seconds=62.3146 chars_per_s=231085 test_bpc=2.4957 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 62.59 s; cooldown 30 s ...
+
+[fnb58] r1-gru32-f64  (VALID)
+  idle before : 3.399 W (sd 0.234, n=120)
+  under load  : 5.209 W (sd 0.233, n=250, peak 6.44) for 62.59 s
+  idle after  : 3.543 W
+  gross energy: 326.01 J   net of idle: 113.26 J (1.810 W x 62.59 s)
+  files: results/f32-energy/r1-gru32-f64.json  results/f32-energy/r1-gru32-f64.csv  results/f32-energy/r1-gru32-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f64 models/gru-64-s0.bin 64 data/text8-10M 10; vcgencmd get_throttled
+BENCH kind=gru-f64 chars=5999990 seconds=61.2804 chars_per_s=97910 test_bpc=2.2386 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 61.60 s; cooldown 30 s ...
+
+[fnb58] r1-gru64-f64  (VALID)
+  idle before : 3.322 W (sd 0.190, n=120)
+  under load  : 5.511 W (sd 0.233, n=246, peak 6.78) for 61.60 s
+  idle after  : 3.428 W
+  gross energy: 339.47 J   net of idle: 134.82 J (2.189 W x 61.60 s)
+  files: results/f32-energy/r1-gru64-f64.json  results/f32-energy/r1-gru64-f64.csv  results/f32-energy/r1-gru64-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f64 models/gru-128-s0.bin 128 data/text8-10M 4; vcgencmd get_throttled
+BENCH kind=gru-f64 chars=2399996 seconds=68.9886 chars_per_s=34788 test_bpc=2.0215 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 69.23 s; cooldown 30 s ...
+
+[fnb58] r1-gru128-f64  (VALID)
+  idle before : 3.417 W (sd 0.240, n=120)
+  under load  : 5.773 W (sd 0.230, n=277, peak 7.24) for 69.23 s
+  idle after  : 3.551 W
+  gross energy: 399.71 J   net of idle: 163.11 J (2.356 W x 69.23 s)
+  files: results/f32-energy/r1-gru128-f64.json  results/f32-energy/r1-gru128-f64.csv  results/f32-energy/r1-gru128-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f64 models/gru-292-s0.bin 292 data/text8-10M 1; vcgencmd get_throttled
+BENCH kind=gru-f64 chars=599999 seconds=66.5508 chars_per_s=9016 test_bpc=1.8500 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 66.82 s; cooldown 30 s ...
+
+[fnb58] r1-gru292-f64  (VALID)
+  idle before : 3.343 W (sd 0.176, n=120)
+  under load  : 6.757 W (sd 0.292, n=267, peak 7.82) for 66.82 s
+  idle after  : 3.403 W
+  gross energy: 451.51 J   net of idle: 228.10 J (3.414 W x 66.82 s)
+  files: results/f32-energy/r1-gru292-f64.json  results/f32-energy/r1-gru292-f64.csv  results/f32-energy/r1-gru292-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f64 models/rung4/E-s0.bin 512 data/text8-10M 6; vcgencmd get_throttled
+BENCH kind=snn-e-f64 chars=3599994 seconds=80.2236 chars_per_s=44875 test_bpc=2.0332 mean_spikes=46.92
+throttled=0x0
+[fnb58] command exit 0 after 80.44 s; cooldown 30 s ...
+
+[fnb58] r1-snn-E512-f64-retry  (VALID)
+  idle before : 3.351 W (sd 0.200, n=120)
+  under load  : 6.250 W (sd 0.263, n=321, peak 7.43) for 80.44 s
+  idle after  : 3.418 W
+  gross energy: 502.73 J   net of idle: 233.19 J (2.899 W x 80.44 s)
+  files: results/f32-energy/r1-snn-E512-f64-retry.json  results/f32-energy/r1-snn-E512-f64-retry.csv  results/f32-energy/r1-snn-E512-f64-retry.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f64 models/gru-292-s0.bin 292 data/text8-10M 1; vcgencmd get_throttled
+BENCH kind=gru-f64 chars=599999 seconds=66.7074 chars_per_s=8994 test_bpc=1.8500 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 66.86 s; cooldown 30 s ...
+
+[fnb58] r2-gru292-f64  (VALID)
+  idle before : 3.284 W (sd 0.133, n=120)
+  under load  : 6.712 W (sd 0.298, n=267, peak 8.13) for 66.86 s
+  idle after  : 3.424 W
+  gross energy: 448.73 J   net of idle: 229.19 J (3.428 W x 66.86 s)
+  files: results/f32-energy/r2-gru292-f64.json  results/f32-energy/r2-gru292-f64.csv  results/f32-energy/r2-gru292-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f64 models/gru-128-s0.bin 128 data/text8-10M 4; vcgencmd get_throttled
+BENCH kind=gru-f64 chars=2399996 seconds=69.0129 chars_per_s=34776 test_bpc=2.0215 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 69.11 s; cooldown 30 s ...
+
+[fnb58] r2-gru128-f64  (VALID)
+  idle before : 3.454 W (sd 0.262, n=120)
+  under load  : 5.809 W (sd 0.267, n=276, peak 7.35) for 69.11 s
+  idle after  : 3.524 W
+  gross energy: 401.46 J   net of idle: 162.76 J (2.355 W x 69.11 s)
+  files: results/f32-energy/r2-gru128-f64.json  results/f32-energy/r2-gru128-f64.csv  results/f32-energy/r2-gru128-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f64 models/gru-64-s0.bin 64 data/text8-10M 10; vcgencmd get_throttled
+BENCH kind=gru-f64 chars=5999990 seconds=61.2706 chars_per_s=97926 test_bpc=2.2386 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 61.49 s; cooldown 30 s ...
+
+[fnb58] r2-gru64-f64  (VALID)
+  idle before : 3.390 W (sd 0.229, n=120)
+  under load  : 5.512 W (sd 0.205, n=246, peak 6.48) for 61.49 s
+  idle after  : 3.502 W
+  gross energy: 338.94 J   net of idle: 130.47 J (2.122 W x 61.49 s)
+  files: results/f32-energy/r2-gru64-f64.json  results/f32-energy/r2-gru64-f64.csv  results/f32-energy/r2-gru64-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench gru-f64 models/gru-32-s0.bin 32 data/text8-10M 24; vcgencmd get_throttled
+BENCH kind=gru-f64 chars=14399976 seconds=62.3394 chars_per_s=230993 test_bpc=2.4957 mean_spikes=0.00
+throttled=0x0
+[fnb58] command exit 0 after 62.69 s; cooldown 30 s ...
+
+[fnb58] r2-gru32-f64  (VALID)
+  idle before : 3.403 W (sd 0.238, n=120)
+  under load  : 5.252 W (sd 0.258, n=251, peak 7.12) for 62.69 s
+  idle after  : 3.489 W
+  gross energy: 329.19 J   net of idle: 115.90 J (1.849 W x 62.69 s)
+  files: results/f32-energy/r2-gru32-f64.json  results/f32-energy/r2-gru32-f64.csv  results/f32-energy/r2-gru32-f64.log
+[fnb58] meter DB89DF9D-E529-1721-960D-650663AEF559; idle baseline 30 s ...
+[fnb58] running on rpi5-red: cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f64 models/sweep/E1024-s0.bin 1024 data/text8-10M 3; vcgencmd get_throttled
+BENCH kind=snn-e-f64 chars=1799997 seconds=89.2702 chars_per_s=20163 test_bpc=1.9682 mean_spikes=50.87
+throttled=0x0
+[fnb58] command exit 0 after 89.63 s; cooldown 30 s ...
+
+[fnb58] r2-snn-E1024-f64  (VALID)
+  idle before : 3.294 W (sd 0.134, n=120)
+  under load  : 6.429 W (sd 0.265, n=358, peak 7.54) for 89.63 s
+  idle after  : 3.474 W
+  gross energy: 576.25 J   net of idle: 281.00 J (3.135 W x 89.63 s)
+  files: results/f32-energy/r2-snn-E1024-f64.json  results/f32-energy/r2-snn-E1024-f64.csv  results/f32-energy/r2-snn-E1024-f64.log
+Traceback (most recent call last):
+  File "/Users/jimharris/.claude/skills/fnb58-power/scripts/fnb58.py", line 298, in <module>
+    main()
+    ~~~~^^
+  File "/Users/jimharris/.claude/skills/fnb58-power/scripts/fnb58.py", line 292, in main
+    sys.exit(asyncio.run(fn(a)))
+             ~~~~~~~~~~~^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jimharris/.claude/skills/fnb58-power/scripts/fnb58.py", line 190, in cmd_measure
+    async with Meter(a.address) as m:
+               ~~~~~^^^^^^^^^^^
+  File "/Users/jimharris/.claude/skills/fnb58-power/scripts/fnb58.py", line 93, in __aenter__
+    await self.client.connect()
+  File "/Users/jimharris/.cache/claude-fnb58/venv/lib/python3.14/site-packages/bleak/__init__.py", line 748, in connect
+    await self._backend.connect(self._pair_before_connect, **kwargs)
+  File "/Users/jimharris/.cache/claude-fnb58/venv/lib/python3.14/site-packages/bleak/backends/corebluetooth/client.py", line 152, in connect
+    await self._get_services()
+  File "/Users/jimharris/.cache/claude-fnb58/venv/lib/python3.14/site-packages/bleak/backends/corebluetooth/client.py", line 244, in _get_services
+    cb_services = await self._delegate.discover_services(self._requested_services)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jimharris/.cache/claude-fnb58/venv/lib/python3.14/site-packages/bleak/backends/corebluetooth/PeripheralDelegate.py", line 361, in discover_services
+    return await future
+           ^^^^^^^^^^^^
+bleak.exc.BleakError: disconnected
+Traceback (most recent call last):
+  File "/Users/jimharris/Documents/koopman-snn-lm/baselines/pi_energy7.py", line 140, in <module>
+    main()
+    ~~~~^^
+  File "/Users/jimharris/Documents/koopman-snn-lm/baselines/pi_energy7.py", line 85, in main
+    label, row, problems = measure(rnd, cfg, passes[cfg[0]], 0)
+                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jimharris/Documents/koopman-snn-lm/baselines/pi_energy7.py", line 50, in measure
+    res = json.load(open(f"{OUT}/{label}.json"))
+                    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results/f32-energy/r2-snn-E512-f64.json'

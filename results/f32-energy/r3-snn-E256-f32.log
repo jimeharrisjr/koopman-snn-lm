@@ -1,0 +1,2 @@
+BENCH kind=snn-e-f32 chars=11999980 seconds=62.5090 chars_per_s=191972 test_bpc=2.1722 mean_spikes=42.85
+throttled=0x0

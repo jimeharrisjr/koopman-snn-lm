@@ -32,6 +32,12 @@ def bench_cmd(kind, weights, arg, passes):
 
 
 def calibrate():
+    # Resume: reuse the pass counts of an interrupted session.
+    prior = "results/f32-energy-run.txt"
+    if os.environ.get("RESUME") and os.path.exists(prior):
+        found = dict(re.findall(r"calibration (\S+): .* -> (\d+) passes", open(prior).read()))
+        if len(found) == len(CONFIGS):
+            return {k: int(v) for k, v in found.items()}
     passes = {}
     for name, kind, w, arg in CONFIGS:
         out = subprocess.run(["ssh", HOST, bench_cmd(kind, w, arg, 1)], capture_output=True, text=True).stdout
@@ -44,9 +50,16 @@ def calibrate():
 def measure(rnd, cfg, passes, attempt):
     name, kind, w, arg = cfg
     label = f"r{rnd}-{name}" + ("" if attempt == 0 else "-retry")
-    rc = subprocess.run([FNB58, "measure", "--host", HOST, "--label", label, "--out", OUT,
-                         "--idle", "30", "--cooldown", "30", "--",
-                         bench_cmd(kind, w, arg, passes)]).returncode
+    rc = 0
+    for _ in range(4):  # a dropped meter link leaves no summary: wait and repeat
+        if os.path.exists(f"{OUT}/{label}.json"):
+            break
+        rc = subprocess.run([FNB58, "measure", "--host", HOST, "--label", label, "--out", OUT,
+                             "--idle", "30", "--cooldown", "30", "--",
+                             bench_cmd(kind, w, arg, passes)]).returncode
+        if not os.path.exists(f"{OUT}/{label}.json"):
+            print(f"NO SUMMARY for {label} (meter link); waiting 60 s", flush=True)
+            subprocess.run(["sleep", "60"])
     res = json.load(open(f"{OUT}/{label}.json"))
     log = open(f"{OUT}/{label}.log").read()
     m = BENCH.search(log)

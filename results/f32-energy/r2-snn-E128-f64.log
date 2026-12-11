@@ -1,0 +1,2 @@
+BENCH kind=snn-e-f64 chars=17399971 seconds=60.2622 chars_per_s=288738 test_bpc=2.3578 mean_spikes=31.58
+throttled=0x0

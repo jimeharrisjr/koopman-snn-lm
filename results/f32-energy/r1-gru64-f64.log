@@ -1,0 +1,2 @@
+BENCH kind=gru-f64 chars=5999990 seconds=61.2804 chars_per_s=97910 test_bpc=2.2386 mean_spikes=0.00
+throttled=0x0

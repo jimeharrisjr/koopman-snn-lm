@@ -1,0 +1,49 @@
+{
+  "label": "r1-snn-E512-f64",
+  "host": "rpi5-red",
+  "command": "cd claude-work/koopman-snn-lm && ./target/release/infer_bench snn-e-f64 models/rung4/E-s0.bin 512 data/text8-10M 6; vcgencmd get_throttled",
+  "exit_code": 0,
+  "meter": "DB89DF9D-E529-1721-960D-650663AEF559",
+  "started_unix": 1797002603.188294,
+  "duration_s": 79.71996307373047,
+  "idle_before": {
+    "n": 120,
+    "mean_w": 4.2277708333333335,
+    "sd_w": 0.7320611284125383,
+    "min_w": 3.1645,
+    "max_w": 7.9097,
+    "mean_v": 5.13176,
+    "energy_j": 126.25752784011364,
+    "span_s": 29.820250034332275,
+    "max_gap_s": 0.39003801345825195
+  },
+  "load": {
+    "n": 319,
+    "mean_w": 6.352748589341693,
+    "sd_w": 0.3523703178020476,
+    "min_w": 3.511,
+    "max_w": 8.076,
+    "mean_v": 5.135408150470219,
+    "energy_j": 505.3960536958933,
+    "span_s": 79.50074601173401,
+    "max_gap_s": 0.3600020408630371
+  },
+  "idle_after": {
+    "n": 100,
+    "mean_w": 3.519933,
+    "sd_w": 0.2519895529798805,
+    "min_w": 3.1759,
+    "max_w": 4.4237,
+    "mean_v": 5.130235,
+    "energy_j": 86.7818683990717,
+    "span_s": 24.690128803253174,
+    "max_gap_s": 0.3299989700317383
+  },
+  "gross_energy_j": 506.4408829590131,
+  "net_energy_j": 169.40314824148504,
+  "net_power_w": 2.1249777560083594,
+  "problems": [
+    "idle power before (4.23 W) and after (3.52 W) differ by more than 15%: the baseline is not stable"
+  ],
+  "valid": false
+}
