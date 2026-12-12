@@ -94,6 +94,13 @@ Fixed since the freeze:
   owed to `kdmd-snn` (per-character loss; checkpoint and resume). Rung 5
   itself remains unauthorized.
 
+- 2026-12-11: **rung 5 did not pass** (`docs/26-rung5-results.md`).
+  Token-dependent decay is worse than arm E at 256 neurons and inside
+  the seed band at 512. By the registered selection the operator stays
+  arm E. The owner authorized the rung and a 1024-neuron schedule check
+  ("run rung 5 and the 1024 side check"); what follows is the owner's
+  decision. Rung 6 onward remains unauthorized.
+
 Checkpoint and resume, and a per-character loss, landed upstream in
 `kdmd-snn` on 2026-12-10 (commit `040b47a`). This repository still pins
 the earlier revision `e8480f5`; moving the pin is a separate decision.

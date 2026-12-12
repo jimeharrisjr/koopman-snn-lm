@@ -23,7 +23,9 @@ neuron dynamics, identification and training.
 | Size sweep | Done 2026-12-10 ([protocol](docs/19-size-sweep-preregistration.md), [results](docs/20-size-sweep-results.md)) | Arm E at 128, 256, 512 and 1024 neurons reaches 2.362, 2.170, 2.032 and 1.968 test BPC. At equal BPC it costs 0.65, 0.49, 0.44 and 0.51 of a GRU's ledger energy. The frozen win margin (at most half, beyond seed bands) is met only at 512, so it is not met at three quality levels. The ratio does not improve with size |
 | Size sweep — measured energy | Done 2026-12-11 ([protocol](docs/21-size-sweep-energy-preregistration.md), [results](docs/22-size-sweep-energy-results.md)) | On the Pi the SNN costs 0.66, 0.77, 0.91 and 1.10 times an equal-quality GRU at 128, 256, 512 and 1024 neurons. The half-cost margin is met at no size. The SNN's measured energy per ledger operation matches the GRU's at 128 neurons and is twice it at 1024 |
 | Lean f32 inference — measured energy | Done 2026-12-11 ([protocol](docs/23-f32-energy-preregistration.md), [results](docs/24-f32-energy-results.md)) | Vectorizable single-precision paths make both models 2 to 3 times cheaper on the Pi. The SNN then costs 0.63, 0.69, 0.89 and 1.28 times an equal-quality GRU at 128, 256, 512 and 1024 neurons. The half-cost margin is met at no size, and the SNN's cost per ledger operation still grows with size |
-| 5 onward | Not authorized | |
+| 5 | Done 2026-12-11, **did not pass** ([protocol](docs/25-rung5-preregistration.md), [results](docs/26-rung5-results.md)) | A membrane time constant per character is worse than arm E at 256 neurons (2.188 against 2.170 test BPC) and not different at 512 (2.026 against 2.032, inside the seed band). Falsified as registered; the operator stays arm E |
+| 1024-neuron schedule check | Done 2026-12-11 (same documents) | Arm E at 1024 neurons, seed 0, trained 20 epochs reaches 1.945 test BPC against 1.970 at 10 epochs: the sweep's recipe under-trained it. Its ledger ratio is 0.41 against 0.52. One seed |
+| 6 onward | Not authorized | |
 
 ## Goal
 

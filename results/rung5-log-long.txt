@@ -1,0 +1,22 @@
+[E1024x20-s0] N 1024 params 1104923 g_in 6.4579 initial rate 0.1000; G1 4.7549 PASS
+[E1024x20-s0] epoch  1 lr 0.01000 train 2.3940 rate 0.0550 | monitor valid 2.2960 | 617 s
+[E1024x20-s0] epoch  2 lr 0.01000 train 2.1185 rate 0.0498 | monitor valid 2.2101 | 1299 s
+[E1024x20-s0] epoch  3 lr 0.01000 train 2.0649 rate 0.0478 | monitor valid 2.1734 | 2010 s
+[E1024x20-s0] epoch  4 lr 0.01000 train 2.0385 rate 0.0467 | monitor valid 2.1544 | 2778 s
+[E1024x20-s0] epoch  5 lr 0.01000 train 2.0214 rate 0.0458 | monitor valid 2.1350 | 3542 s
+[E1024x20-s0] epoch  6 lr 0.01000 train 2.0101 rate 0.0453 | monitor valid 2.1258 | 4271 s
+[E1024x20-s0] epoch  7 lr 0.01000 train 2.0021 rate 0.0450 | monitor valid 2.1194 | 5028 s
+[E1024x20-s0] epoch  8 lr 0.01000 train 1.9962 rate 0.0447 | monitor valid 2.1184 | 5753 s
+[E1024x20-s0] epoch  9 lr 0.01000 train 1.9910 rate 0.0444 | monitor valid 2.1111 | 6510 s
+[E1024x20-s0] epoch 10 lr 0.01000 train 1.9872 rate 0.0444 | monitor valid 2.1080 | 7115 s
+[E1024x20-s0] epoch 11 lr 0.00250 train 1.9260 rate 0.0455 | monitor valid 2.0200 | 7615 s
+[E1024x20-s0] epoch 12 lr 0.00250 train 1.9053 rate 0.0466 | monitor valid 2.0093 | 8182 s
+[E1024x20-s0] epoch 13 lr 0.00250 train 1.8962 rate 0.0473 | monitor valid 2.0034 | 8887 s
+[E1024x20-s0] epoch 14 lr 0.00250 train 1.8898 rate 0.0478 | monitor valid 2.0024 | 9597 s
+[E1024x20-s0] epoch 15 lr 0.00250 train 1.8833 rate 0.0481 | monitor valid 1.9939 | 10302 s
+[E1024x20-s0] epoch 16 lr 0.00062 train 1.8693 rate 0.0485 | monitor valid 1.9746 | 10930 s
+[E1024x20-s0] epoch 17 lr 0.00062 train 1.8636 rate 0.0491 | monitor valid 1.9718 | 11512 s
+[E1024x20-s0] epoch 18 lr 0.00062 train 1.8612 rate 0.0494 | monitor valid 1.9695 | 12018 s
+[E1024x20-s0] epoch 19 lr 0.00062 train 1.8591 rate 0.0496 | monitor valid 1.9671 | 12521 s
+[E1024x20-s0] epoch 20 lr 0.00062 train 1.8574 rate 0.0499 | monitor valid 1.9667 | 13024 s
+[E1024x20-s0] FINAL valid 1.96616 test 1.94506 (SE 0.0030) rate 0.0498 | G2 PASS, G2a PASS | 13461 s
