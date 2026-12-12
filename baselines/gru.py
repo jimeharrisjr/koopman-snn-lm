@@ -1,7 +1,8 @@
 """Rung 3 GRU baselines. Protocol: docs/05-rung3-preregistration.md.
 
 usage: gru.py <text8 path> <hidden> <lr0> <seed> [threads]
-Appends one line to results/rung3-gru.tsv:
+Appends one line to results/rung3-gru.tsv (or $GRU_TSV); GRU_EPOCHS sets the
+epoch count (default 10; docs/29 uses 20):
 hidden, lr0, seed, params, valid BPC, test BPC, test SE, per-epoch monitor curve.
 """
 import math
@@ -14,7 +15,7 @@ import torch
 import torch.nn as nn
 
 SUBSET, TRAIN_END, VALID_END, V = 10_000_000, 9_000_000, 9_500_000, 27
-EPOCHS, STREAMS, T_LEN = 10, 64, 64
+EPOCHS, STREAMS, T_LEN = int(os.environ.get("GRU_EPOCHS", "10")), 64, 64
 
 path, hidden, lr0, seed = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4])
 torch.set_num_threads(int(sys.argv[5]) if len(sys.argv) > 5 else 2)
