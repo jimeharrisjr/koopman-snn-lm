@@ -1,0 +1,101 @@
+[E128-check-s0] N 128 params 23451 g_in 6.0590 initial rate 0.1000; G1 4.7549 PASS
+[E128-check-s0] epoch  1 lr 0.01000 train 2.7559 rate 0.2325 | monitor valid 2.6212 | 11 s
+[E128-check-s0] epoch  2 lr 0.01000 train 2.4969 rate 0.2408 | monitor valid 2.5497 | 27 s
+[E128-check-s0] epoch  3 lr 0.01000 train 2.4513 rate 0.2423 | monitor valid 2.5178 | 44 s
+[E128-check-s0] epoch  4 lr 0.01000 train 2.4317 rate 0.2438 | monitor valid 2.5048 | 61 s
+[E128-check-s0] epoch  5 lr 0.01000 train 2.4192 rate 0.2448 | monitor valid 2.5003 | 78 s
+[E128-check-s0] epoch  6 lr 0.00250 train 2.3688 rate 0.2460 | monitor valid 2.4414 | 95 s
+[E128-check-s0] epoch  7 lr 0.00250 train 2.3595 rate 0.2462 | monitor valid 2.4335 | 112 s
+[E128-check-s0] epoch  8 lr 0.00062 train 2.3438 rate 0.2466 | monitor valid 2.4116 | 129 s
+[E128-check-s0] epoch  9 lr 0.00062 train 2.3398 rate 0.2466 | monitor valid 2.4083 | 145 s
+[E128-check-s0] epoch 10 lr 0.00062 train 2.3383 rate 0.2467 | monitor valid 2.4072 | 162 s
+[E128-check-s0] FINAL valid 2.40717 test 2.35782 (SE 0.0030) rate 0.2467 | G2 PASS, G2a PASS | 213 s
+G0 PASS: valid 2.40717 test 2.35782
+[E1024x20-s1] N 1024 params 1104923 g_in 6.6568 initial rate 0.1000; G1 4.7549 PASS
+[E1024x20-s1] epoch  1 lr 0.01000 train 2.3986 rate 0.0557 | monitor valid 2.2945 | 699 s
+[E1024x20-s1] epoch  2 lr 0.01000 train 2.1192 rate 0.0498 | monitor valid 2.2086 | 1389 s
+[E1024x20-s1] epoch  3 lr 0.01000 train 2.0635 rate 0.0476 | monitor valid 2.1735 | 2079 s
+[E1024x20-s1] epoch  4 lr 0.01000 train 2.0366 rate 0.0462 | monitor valid 2.1523 | 2766 s
+[E1024x20-s1] epoch  5 lr 0.01000 train 2.0206 rate 0.0455 | monitor valid 2.1383 | 3451 s
+[E1024x20-s1] epoch  6 lr 0.01000 train 2.0089 rate 0.0451 | monitor valid 2.1303 | 4133 s
+[E1024x20-s1] epoch  7 lr 0.01000 train 2.0018 rate 0.0448 | monitor valid 2.1199 | 4813 s
+[E1024x20-s1] epoch  8 lr 0.01000 train 1.9955 rate 0.0445 | monitor valid 2.1082 | 5491 s
+[E1024x20-s1] epoch  9 lr 0.01000 train 1.9914 rate 0.0443 | monitor valid 2.1080 | 6167 s
+[E1024x20-s1] epoch 10 lr 0.01000 train 1.9885 rate 0.0442 | monitor valid 2.1059 | 6843 s
+[E1024x20-s1] epoch 11 lr 0.00250 train 1.9257 rate 0.0452 | monitor valid 2.0190 | 7519 s
+[E1024x20-s1] epoch 12 lr 0.00250 train 1.9061 rate 0.0464 | monitor valid 2.0115 | 8196 s
+[E1024x20-s1] epoch 13 lr 0.00250 train 1.8970 rate 0.0470 | monitor valid 2.0044 | 8871 s
+[E1024x20-s1] epoch 14 lr 0.00250 train 1.8897 rate 0.0475 | monitor valid 1.9989 | 9548 s
+[E1024x20-s1] epoch 15 lr 0.00250 train 1.8836 rate 0.0480 | monitor valid 1.9947 | 10224 s
+[E1024x20-s1] epoch 16 lr 0.00062 train 1.8707 rate 0.0485 | monitor valid 1.9752 | 10900 s
+[E1024x20-s1] epoch 17 lr 0.00062 train 1.8649 rate 0.0490 | monitor valid 1.9709 | 11575 s
+[E1024x20-s1] epoch 18 lr 0.00062 train 1.8625 rate 0.0493 | monitor valid 1.9700 | 12251 s
+[E1024x20-s1] epoch 19 lr 0.00062 train 1.8600 rate 0.0495 | monitor valid 1.9684 | 12926 s
+[E1024x20-s1] epoch 20 lr 0.00062 train 1.8580 rate 0.0497 | monitor valid 1.9658 | 13522 s
+[E1024x20-s1] FINAL valid 1.96613 test 1.94681 (SE 0.0030) rate 0.0497 | G2 PASS, G2a PASS | 13990 s
+[E512x20-s0] N 512 params 290331 g_in 6.4160 initial rate 0.1000; G1 4.7549 PASS
+[E512x20-s0] epoch  1 lr 0.01000 train 2.4612 rate 0.0980 | monitor valid 2.3529 | 161 s
+[E512x20-s0] epoch  2 lr 0.01000 train 2.1902 rate 0.0913 | monitor valid 2.2630 | 317 s
+[E512x20-s0] epoch  3 lr 0.01000 train 2.1352 rate 0.0896 | monitor valid 2.2367 | 473 s
+[E512x20-s0] epoch  4 lr 0.01000 train 2.1089 rate 0.0882 | monitor valid 2.2182 | 625 s
+[E512x20-s0] epoch  5 lr 0.01000 train 2.0923 rate 0.0875 | monitor valid 2.2048 | 761 s
+[E512x20-s0] epoch  6 lr 0.01000 train 2.0811 rate 0.0871 | monitor valid 2.1947 | 917 s
+[E512x20-s0] epoch  7 lr 0.01000 train 2.0710 rate 0.0866 | monitor valid 2.1869 | 1072 s
+[E512x20-s0] epoch  8 lr 0.01000 train 2.0627 rate 0.0864 | monitor valid 2.1756 | 1228 s
+[E512x20-s0] epoch  9 lr 0.01000 train 2.0566 rate 0.0858 | monitor valid 2.1751 | 1383 s
+[E512x20-s0] epoch 10 lr 0.01000 train 2.0511 rate 0.0857 | monitor valid 2.1643 | 1539 s
+[E512x20-s0] epoch 11 lr 0.00250 train 1.9877 rate 0.0873 | monitor valid 2.0719 | 1686 s
+[E512x20-s0] epoch 12 lr 0.00250 train 1.9663 rate 0.0883 | monitor valid 2.0649 | 1826 s
+[E512x20-s0] epoch 13 lr 0.00250 train 1.9575 rate 0.0888 | monitor valid 2.0586 | 1982 s
+[E512x20-s0] epoch 14 lr 0.00250 train 1.9504 rate 0.0893 | monitor valid 2.0551 | 2138 s
+[E512x20-s0] epoch 15 lr 0.00250 train 1.9455 rate 0.0895 | monitor valid 2.0496 | 2294 s
+[E512x20-s0] epoch 16 lr 0.00062 train 1.9310 rate 0.0900 | monitor valid 2.0277 | 2450 s
+[E512x20-s0] epoch 17 lr 0.00062 train 1.9245 rate 0.0904 | monitor valid 2.0246 | 2606 s
+[E512x20-s0] epoch 18 lr 0.00062 train 1.9210 rate 0.0906 | monitor valid 2.0228 | 2750 s
+[E512x20-s0] epoch 19 lr 0.00062 train 1.9191 rate 0.0908 | monitor valid 2.0218 | 2890 s
+[E512x20-s0] epoch 20 lr 0.00062 train 1.9175 rate 0.0910 | monitor valid 2.0204 | 3035 s
+[E512x20-s0] FINAL valid 2.01983 test 2.00060 (SE 0.0030) rate 0.0907 | G2 PASS, G2a PASS | 3260 s
+[E512x20-s1] N 512 params 290331 g_in 6.3402 initial rate 0.1000; G1 4.7549 PASS
+[E512x20-s1] epoch  1 lr 0.01000 train 2.4674 rate 0.1014 | monitor valid 2.3481 | 152 s
+[E512x20-s1] epoch  2 lr 0.01000 train 2.1930 rate 0.0958 | monitor valid 2.2642 | 295 s
+[E512x20-s1] epoch  3 lr 0.01000 train 2.1404 rate 0.0930 | monitor valid 2.2319 | 442 s
+[E512x20-s1] epoch  4 lr 0.01000 train 2.1156 rate 0.0915 | monitor valid 2.2214 | 578 s
+[E512x20-s1] epoch  5 lr 0.01000 train 2.0980 rate 0.0906 | monitor valid 2.2001 | 706 s
+[E512x20-s1] epoch  6 lr 0.01000 train 2.0863 rate 0.0903 | monitor valid 2.1918 | 833 s
+[E512x20-s1] epoch  7 lr 0.01000 train 2.0759 rate 0.0898 | monitor valid 2.1782 | 961 s
+[E512x20-s1] epoch  8 lr 0.01000 train 2.0676 rate 0.0893 | monitor valid 2.1776 | 1088 s
+[E512x20-s1] epoch  9 lr 0.01000 train 2.0621 rate 0.0891 | monitor valid 2.1685 | 1215 s
+[E512x20-s1] epoch 10 lr 0.01000 train 2.0554 rate 0.0888 | monitor valid 2.1705 | 1342 s
+[E512x20-s1] epoch 11 lr 0.00250 train 1.9900 rate 0.0904 | monitor valid 2.0742 | 1470 s
+[E512x20-s1] epoch 12 lr 0.00250 train 1.9691 rate 0.0914 | monitor valid 2.0646 | 1598 s
+[E512x20-s1] epoch 13 lr 0.00250 train 1.9594 rate 0.0918 | monitor valid 2.0580 | 1726 s
+[E512x20-s1] epoch 14 lr 0.00250 train 1.9524 rate 0.0920 | monitor valid 2.0549 | 1854 s
+[E512x20-s1] epoch 15 lr 0.00250 train 1.9474 rate 0.0924 | monitor valid 2.0511 | 1982 s
+[E512x20-s1] epoch 16 lr 0.00062 train 1.9320 rate 0.0930 | monitor valid 2.0275 | 2111 s
+[E512x20-s1] epoch 17 lr 0.00062 train 1.9256 rate 0.0934 | monitor valid 2.0257 | 2239 s
+[E512x20-s1] epoch 18 lr 0.00062 train 1.9231 rate 0.0936 | monitor valid 2.0228 | 2367 s
+[E512x20-s1] epoch 19 lr 0.00062 train 1.9212 rate 0.0937 | monitor valid 2.0212 | 2495 s
+[E512x20-s1] epoch 20 lr 0.00062 train 1.9192 rate 0.0939 | monitor valid 2.0203 | 2624 s
+[E512x20-s1] FINAL valid 2.02014 test 1.99810 (SE 0.0030) rate 0.0940 | G2 PASS, G2a PASS | 2834 s
+[E512x20-s2] N 512 params 290331 g_in 6.4616 initial rate 0.1000; G1 4.7549 PASS
+[E512x20-s2] epoch  1 lr 0.01000 train 2.4642 rate 0.1009 | monitor valid 2.3587 | 133 s
+[E512x20-s2] epoch  2 lr 0.01000 train 2.1896 rate 0.0964 | monitor valid 2.2673 | 261 s
+[E512x20-s2] epoch  3 lr 0.01000 train 2.1367 rate 0.0942 | monitor valid 2.2349 | 390 s
+[E512x20-s2] epoch  4 lr 0.01000 train 2.1095 rate 0.0929 | monitor valid 2.2187 | 518 s
+[E512x20-s2] epoch  5 lr 0.01000 train 2.0928 rate 0.0923 | monitor valid 2.2028 | 646 s
+[E512x20-s2] epoch  6 lr 0.01000 train 2.0822 rate 0.0919 | monitor valid 2.1891 | 774 s
+[E512x20-s2] epoch  7 lr 0.01000 train 2.0722 rate 0.0913 | monitor valid 2.1827 | 901 s
+[E512x20-s2] epoch  8 lr 0.01000 train 2.0643 rate 0.0910 | monitor valid 2.1887 | 1029 s
+[E512x20-s2] epoch  9 lr 0.01000 train 2.0579 rate 0.0907 | monitor valid 2.1675 | 1156 s
+[E512x20-s2] epoch 10 lr 0.01000 train 2.0520 rate 0.0903 | monitor valid 2.1645 | 1284 s
+[E512x20-s2] epoch 11 lr 0.00250 train 1.9847 rate 0.0920 | monitor valid 2.0710 | 1412 s
+[E512x20-s2] epoch 12 lr 0.00250 train 1.9649 rate 0.0929 | monitor valid 2.0613 | 1540 s
+[E512x20-s2] epoch 13 lr 0.00250 train 1.9553 rate 0.0933 | monitor valid 2.0564 | 1668 s
+[E512x20-s2] epoch 14 lr 0.00250 train 1.9492 rate 0.0937 | monitor valid 2.0504 | 1796 s
+[E512x20-s2] epoch 15 lr 0.00250 train 1.9431 rate 0.0939 | monitor valid 2.0489 | 1924 s
+[E512x20-s2] epoch 16 lr 0.00062 train 1.9285 rate 0.0945 | monitor valid 2.0260 | 2053 s
+[E512x20-s2] epoch 17 lr 0.00062 train 1.9219 rate 0.0948 | monitor valid 2.0223 | 2181 s
+[E512x20-s2] epoch 18 lr 0.00062 train 1.9192 rate 0.0950 | monitor valid 2.0199 | 2310 s
+[E512x20-s2] epoch 19 lr 0.00062 train 1.9167 rate 0.0952 | monitor valid 2.0183 | 2438 s
+[E512x20-s2] epoch 20 lr 0.00062 train 1.9150 rate 0.0953 | monitor valid 2.0167 | 2567 s
+[E512x20-s2] FINAL valid 2.01769 test 1.99362 (SE 0.0030) rate 0.0952 | G2 PASS, G2a PASS | 2779 s
