@@ -17,3 +17,4 @@ pub mod snn;
 pub mod gru;
 pub mod fast;
 pub mod spectrum;
+pub mod compress;

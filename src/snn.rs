@@ -779,6 +779,10 @@ pub struct Trainer {
     pub t_len: usize,
     pub threads: usize,
     pub clip: f64,
+    /// Hold the recurrent matrix fixed (rung 6 fine-tuning of a compressed
+    /// layer): its gradient is dropped before the norm clip and it is not
+    /// stepped. Off by default.
+    pub freeze_wrec: bool,
     states: Vec<StreamState>,
     grads: Vec<Grads>,
     scratch: Vec<Scratch>,
@@ -798,6 +802,7 @@ impl Trainer {
             t_len,
             threads,
             clip: 1.0,
+            freeze_wrec: false,
             states: vec![StreamState::zeros(n); streams],
             grads: (0..threads).map(|_| Grads::zeros(m)).collect(),
             scratch: (0..threads)
@@ -889,6 +894,9 @@ impl Trainer {
             } else if m.train_tau {
                 lif_tau_grads(m, g, &mut self.gtau);
             }
+            if self.freeze_wrec {
+                g.wrec.fill(0.0);
+            }
             let norm = [&g.win, &g.wrec, &g.r, &g.b, &g.ww, &self.gtau]
                 .iter()
                 .map(|v| v.iter().map(|x| x * x).sum::<f64>())
@@ -898,7 +906,9 @@ impl Trainer {
             self.step += 1;
             let t = self.step;
             self.opt[0].step(&mut m.win, &g.win, lr, scale, t);
-            self.opt[1].step(&mut m.wrec, &g.wrec, lr, scale, t);
+            if !self.freeze_wrec {
+                self.opt[1].step(&mut m.wrec, &g.wrec, lr, scale, t);
+            }
             self.opt[2].step(&mut m.r, &g.r, lr, scale, t);
             self.opt[3].step(&mut m.b, &g.b, lr, scale, t);
             self.opt[4].step(&mut m.ww, &g.ww, lr, scale, t);
