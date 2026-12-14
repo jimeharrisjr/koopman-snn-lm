@@ -101,6 +101,14 @@ Fixed since the freeze:
   ("run rung 5 and the 1024 side check"); what follows is the owner's
   decision. Rung 6 onward remains unauthorized.
 
+- 2026-12-13: **rung 6 did not pass** (`docs/32-rung6-results.md`).
+  No DMDc compression of the trained recurrent layer, and no threshold
+  change, lowers the equal-quality cost ratio at 512 or 1024 neurons.
+  The owner authorized the rung after rung 5's failure ("run rung 6
+  and the 40-epoch check"). The same run found both models still
+  under-trained at 20 epochs. No frozen decision changes. Rung 7
+  onward remains unauthorized.
+
 Checkpoint and resume, and a per-character loss, landed upstream in
 `kdmd-snn` on 2026-12-10 (commit `040b47a`). This repository still pins
 the earlier revision `e8480f5`; moving the pin is a separate decision.

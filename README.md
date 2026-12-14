@@ -27,7 +27,9 @@ neuron dynamics, identification and training.
 | 1024-neuron schedule check | Done 2026-12-11 (same documents) | Arm E at 1024 neurons, seed 0, trained 20 epochs reaches 1.945 test BPC against 1.970 at 10 epochs: the sweep's recipe under-trained it. Its ledger ratio is 0.41 against 0.52. One seed |
 | Size sweep at 20 epochs | Done 2026-12-12 ([protocol](docs/27-size-sweep-20-epochs-preregistration.md), [results](docs/28-size-sweep-20-epochs-results.md)) | Every size was under-trained at 10 epochs: 20 epochs give 2.334, 2.134, 1.997 and 1.942 test BPC at 128, 256, 512 and 1024 neurons, at unchanged ledger cost. Against the 10-epoch GRU curve the ratio is 0.56, 0.40, 0.33 and 0.40. It still does not improve with size. No claim on the win margin: the GRUs were not retrained |
 | GRU baselines at 20 epochs | Done 2026-12-12 ([protocol](docs/29-gru-20-epochs-preregistration.md), [results](docs/30-gru-20-epochs-results.md)) | The GRUs were under-trained too (gains of 0.013 to 0.025 BPC). With both models at 20 epochs the SNN costs 0.63, 0.46, 0.41 and 0.48 of an equal-quality GRU's ledger energy at 128, 256, 512 and 1024 neurons. The half-cost margin beyond seed bands holds at two sizes (256, 512), so it is not met at three quality levels |
-| 6 onward | Not authorized | |
+| 6 | Done 2026-12-13, **did not pass** ([protocol](docs/31-rung6-preregistration.md), [results](docs/32-rung6-results.md)) | The trained recurrent layer cannot be replaced by a low-rank one: DMDc compression at half rank loses 0.04 to 0.09 BPC and costs seven times the operations; no rank lowers the equal-quality cost ratio. DMDc beats plain SVD at every rank, by about a factor of two in rank. Raising the threshold lowers the spike rate little, and fine-tuning restores it |
+| 40-epoch check | Done 2026-12-13 (same documents) | Both models are still under-trained at 20 epochs: at 40 the SNN (512 neurons, seed 0) gains 0.026 test BPC to 1.974 and GRU-128 (seed 0) gains 0.016 to 1.982. One seed each |
+| 7 onward | Not authorized | |
 
 ## Goal
 

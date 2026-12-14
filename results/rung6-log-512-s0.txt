@@ -1,0 +1,37 @@
+[E512x20-s0] factorized in 7 s
+[E512x20-s0] thr-2: valid 2.06458 test 2.04088 rate 0.0806 | G2 PASS | 312 s
+[E512x20-s0] thr-1.5: valid 2.03437 test 2.01181 rate 0.0852 | G2 PASS | 334 s
+[E512x20-s0] thr-1.25: valid 2.02413 test 2.00335 rate 0.0877 | G2 PASS | 350 s
+[E512x20-s0] svd-256: valid 2.15997 test 2.13109 rate 0.0893 | G2 PASS | 354 s
+[E512x20-s0] svd-64: valid 3.14329 test 3.10258 rate 0.0798 | G2 PASS | 423 s
+[E512x20-s0] dmdc-256: valid 2.06679 test 2.04258 rate 0.0903 | G2 PASS | 473 s
+[E512x20-s0] svd-128: valid 2.63695 test 2.59196 rate 0.0857 | G2 PASS | 452 s
+[E512x20-s0] dmdc-128: valid 2.24265 test 2.20951 rate 0.0886 | G2 PASS | 466 s
+[E512x20-s0] svd-32: valid 3.41418 test 3.39126 rate 0.0759 | G2 PASS | 412 s
+[E512x20-s0] svd-16: valid 3.56070 test 3.55207 rate 0.0734 | G2 PASS | 405 s
+[E512x20-s0] dmdc-32: valid 2.79835 test 2.77179 rate 0.0828 | G2 PASS | 450 s
+[E512x20-s0] dmdc-64: valid 2.49780 test 2.46132 rate 0.0860 | G2 PASS | 465 s
+[E512x20-s0] svd-8: valid 3.60293 test 3.59881 rate 0.0716 | G2 PASS | 382 s
+[E512x20-s0] dmdc-16: valid 3.03647 test 3.02793 rate 0.0797 | G2 PASS | 415 s
+[E512x20-s0] svd-4: valid 3.61186 test 3.61598 rate 0.0705 | G2 PASS | 377 s
+[E512x20-s0] dmdc-8: valid 3.17503 test 3.16516 rate 0.0755 | G2 PASS | 400 s
+[E512x20-s0] dmdc-4: valid 3.36729 test 3.36160 rate 0.0719 | G2 PASS | 270 s
+[E512x20-s0] ref: valid 2.01983 test 2.00060 rate 0.0907 | G2 PASS | 311 s
+[E512x20-s0] G0 PASS: valid 2.01983 test 2.00060
+[E512x20-s0] ft-control: fine-tune train 1.9157 rate 0.0911 | 441 s
+[E512x20-s0] ft-dmdc-8: fine-tune train 2.7226 rate 0.0760 | 449 s
+[E512x20-s0] ft-dmdc-16: fine-tune train 2.6447 rate 0.0802 | 452 s
+[E512x20-s0] ft-dmdc-32: fine-tune train 2.5102 rate 0.0841 | 454 s
+[E512x20-s0] ft-dmdc-8: valid 2.67280 test 2.62011 rate 0.0761 | G2 PASS | 402 s
+[E512x20-s0] ft-dmdc-16: valid 2.61400 test 2.56347 rate 0.0805 | G2 PASS | 414 s
+[E512x20-s0] ft-dmdc-32: valid 2.51212 test 2.46388 rate 0.0845 | G2 PASS | 424 s
+[E512x20-s0] ft-control: valid 2.01999 test 2.00102 rate 0.0908 | G2 PASS | 447 s
+[E512x20-s0] ft-dmdc-64: fine-tune train 2.3334 rate 0.0871 | 433 s
+[E512x20-s0] ft-thr-1.25: fine-tune train 1.9171 rate 0.0908 | 464 s
+[E512x20-s0] ft-thr-1.5: fine-tune train 1.9193 rate 0.0905 | 461 s
+[E512x20-s0] ft-thr-2: fine-tune train 1.9247 rate 0.0899 | 467 s
+[E512x20-s0] ft-dmdc-64: valid 2.37867 test 2.33836 rate 0.0875 | G2 PASS | 441 s
+[E512x20-s0] ft-thr-1.5: valid 2.02032 test 2.00220 rate 0.0910 | G2 PASS | 453 s
+[E512x20-s0] ft-thr-1.25: valid 2.01987 test 2.00156 rate 0.0911 | G2 PASS | 454 s
+[E512x20-s0] ft-thr-2: valid 2.02408 test 2.00460 rate 0.0911 | G2 PASS | 455 s
+[E512x20-s0] DONE
